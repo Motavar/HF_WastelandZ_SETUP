@@ -6,7 +6,7 @@
 # belongs in the repo.
 #
 # Matched by pattern, not by path, so a new per-release kit -
-# gateway-1.0.16/, gateway-1.0.18/, or whatever ships next - is covered the
+# gateway-0.9.6/, or whatever ships next - is covered the
 # moment it is created. A path-literal rule covered only gateway/ and left
 # the per-release folders open.
 #

@@ -37,3 +37,7 @@
 *.ico binary
 *.zip binary
 *.gz binary
+
+# Left out of the ZIP download. Still in the repo and on the website.
+archive/ export-ignore
+archive.html export-ignore

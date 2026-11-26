@@ -1,7 +1,7 @@
 #!/bin/sh
 # Wasteland-Z server action watchdog — POSIX shell.
 #
-#   ./wz_watchdog.sh /opt/reforger/profile/hf_wastelandz/configs
+#   ./wz_watchdog.sh /opt/reforger/profiles/server1/profile/hf_wastelandz/configs
 #   ./wz_watchdog.sh /path/to/configs --loop
 #
 # Runs one pass and exits, so cron or a systemd timer can drive it. --loop

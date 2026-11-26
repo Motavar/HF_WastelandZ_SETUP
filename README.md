@@ -1,7 +1,7 @@
 # Wasteland-Z — Server Setup
 
 > ### 📖 [Read the setup guide](https://motavar.github.io/HF_WastelandZ_SETUP/)
-> The full step-by-step as a web page — pick your mod version, pick Windows or
+> The full step-by-step as a web page — pick Windows or
 > Linux, and follow the numbered steps.
 >
 > ### ⬇ [Download the kit (ZIP)](https://github.com/Motavar/HF_WastelandZ_SETUP/archive/refs/heads/main.zip)
@@ -18,12 +18,9 @@ starts. **The gateway is the part you host**, and it has to match the mod.
 
 | Your mod | Needs gateway | Folder in this repo | |
 |---|---|---|---|
-| **1.0.18 and newer** | **0.9.6** | [`gateway-1.0.18/`](gateway-1.0.18) | **Current** |
-| 1.0.16 and older | 0.7.1 | [`gateway-1.0.16/`](gateway-1.0.16) | Legacy — kept for servers not yet upgraded |
+| **1.0.18 and newer** | **0.9.6** | [`gateway-0.9.6/`](gateway-0.9.6) | **Current** |
 
-The folder is called `gateway-1.0.18/` because 1.0.18 is the first mod that
-needs it. **Every mod from 1.0.18 on runs gateway 0.9.6**, from that same folder.
-This page changes only when a new gateway ships.
+**Every mod from 1.0.18 on runs gateway 0.9.6.**
 
 Not sure which you have? Your server console prints it on start as
 `[HF] WastelandZ <version>`.
@@ -31,10 +28,6 @@ Not sure which you have? Your server console prints it on start as
 > **On 1.0.18 or newer? Do nothing.** The Workshop updates the mod for you. Same
 > gateway, same database, no backup needed. What changed in each release:
 > [`RELEASES.md`](RELEASES.md).
->
-> **On 1.0.16?** You need gateway **0.9.6** and it **upgrades your database** —
-> read the backup step below before you start. The 0.7.1 kit is still here and
-> still works; upgrade when you are ready.
 
 > ⚠ **The two halves are not interchangeable.** The mod checks the gateway
 > version at startup. On a mismatch it prints `GATEWAY VERSION MISMATCH` every
@@ -42,45 +35,7 @@ Not sure which you have? Your server console prints it on start as
 > not a stop — so the console is the only place it shows. Update both in the
 > same sitting.
 
-**Moving up from 1.0.16 changes the database.** Back up before you start the new
-gateway for the first time — once the database is upgraded, an older gateway
-refuses to start against it, so the dump is the only way back:
-
-**On Linux**, `sudo` gets mysqldump in through the local socket, so MySQL never
-asks for its own password:
-
-```
-sudo mysqldump wastelandz > ~/wz-backup-before-0.9.6.sql
-chmod 600 ~/wz-backup-before-0.9.6.sql
-```
-
-**On Windows** there is no socket equivalent, so this one asks for the
-`wastelandz` password from `config.py`. Use `--result-file`, not `>` — a
-Command Prompt redirect can translate line endings inside the dump and
-produce a file that will not restore:
-
-```
-mkdir D:\wz-backups
-cd /d D:\wz-backups
-mysqldump -u wastelandz -p --result-file=wz-backup-before-0.9.6.sql wastelandz
-```
-
-**Then look at it**, because a backup you did not check is not a backup:
-
-```
-ls -lh ~/wz-backup-before-0.9.6.sql        # Linux - expect megabytes
-tail -1 ~/wz-backup-before-0.9.6.sql       # must say "Dump completed"
-```
-
-```
-dir D:\wz-backups\wz-backup-before-0.9.6.sql
-findstr /c:"Dump completed" D:\wz-backups\wz-backup-before-0.9.6.sql
-```
-
-The gateway applies its own migrations on start. **You never run SQL by hand.**
-
-See [`RELEASES.md`](RELEASES.md) for the version history, and the
-**Upgrade the Mod + Gateway** tab of the guide for the step-by-step.
+See [`RELEASES.md`](RELEASES.md) for the version history.
 
 ## What is this?
 
@@ -152,12 +107,12 @@ no ZIP needed.)
 | Folder / file | What it is |
 |---|---|
 | `index.html` | The step-by-step setup guide (open it in a browser). |
-| `gateway-1.0.18/` | Gateway **0.9.6** — for mod 1.0.18. Includes `migrate.py`, the pending migrations and the test suite. |
-| `gateway-1.0.16/` | Gateway **0.7.1** — for mod 1.0.16. Legacy, kept for servers not yet upgraded. |
+| `gateway-0.9.6/` | Gateway **0.9.6** — for mod 1.0.18 and newer. Includes `migrate.py`, the pending migrations and the test suite. |
+| `archive/` | Older releases: the earlier gateway, its guide and the release history before mod 1.0.18. Not maintained. |
 | `RELEASES.md` | Version history and which gateway each mod needs. |
-| `gateway-1.0.18/setup_database.sql` | Every database table, defined in one file. **The gateway applies it on every start**, so you never run SQL by hand. It only ever adds — running it again changes nothing. |
-| `gateway-1.0.18/migrate.py` | Applies the schema on start, then any pending data change. Records what it applied so nothing runs twice, and refuses to remove anything unless you deliberately pass `--allow-destructive`. |
-| `gateway-1.0.18/tests/` | The tests we run against the gateway, shipped so you can run them yourself. ⚠ One of them **wipes** the database it is pointed at — read [`gateway-1.0.18/tests/README.md`](gateway-1.0.18/tests/README.md) first. |
+| `gateway-0.9.6/setup_database.sql` | Every database table, defined in one file. **The gateway applies it on every start**, so you never run SQL by hand. It only ever adds — running it again changes nothing. |
+| `gateway-0.9.6/migrate.py` | Applies the schema on start, then any pending data change. Records what it applied so nothing runs twice, and refuses to remove anything unless you deliberately pass `--allow-destructive`. |
+| `gateway-0.9.6/tests/` | The tests we run against the gateway, shipped so you can run them yourself. ⚠ One of them **wipes** the database it is pointed at — read [`gateway-0.9.6/tests/README.md`](gateway-0.9.6/tests/README.md) first. |
 | `*/config.example.py` | Settings template — copy to `config.py` and fill in. Your `config.py` is never in this repo, so an update cannot overwrite it. |
 | `*/start_gateway.bat` | Windows one-click start. |
 | `configs/` | Example server settings (loot, vehicles, towns, admins, loadouts…). [`configs/README.md`](configs/README.md) lists each file; every setting is documented inside its file. |
