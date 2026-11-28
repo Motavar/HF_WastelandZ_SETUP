@@ -1,5 +1,27 @@
 # Wasteland-Z — Server Setup
 
+> ## 🟧 CURRENT RELEASE · 2026-11-28
+> # Wasteland-Z 1.0.22
+> **Hold what's yours.**
+>
+> - **Bases:** carry a base console, set it down and deploy it.
+> - **Bases on wheels:** deploy a construction truck as a base, pack it up and drive on.
+> - **Base storage:** your own storage at any base you can use, plus a shared one per base.
+> - **Garages:** store any vehicle at a vehicle store with everything in it.
+> - **Airdrops:** a sealed container drops under red smoke. Break the lock, or tow it away.
+> - **Town capture:** hold a town and its store opens for your side.
+> - **House search:** search furniture in houses for loot.
+> - **Missions:** missions can change weather and time of day.
+> - **New HUD:** minimap, compass, load meter and alert themes.
+> - **Spawning:** spawn in a town where your squad is. A warning when a stranger enters your town.
+> - **Stats:** kills, deaths, money and missions counted, with Top 10 leaderboards.
+> - **Server owners:** a new in-game menu, custom gun stores, item tiers and a mission editor.
+>
+> **[Get it on the Workshop](https://reforger.armaplatform.com/workshop/68A616565DECAB19-Wasteland-Z)** · **[Join our Discord](https://discord.gg/QKV8hEGBfc)**
+>
+> **Before you update:** database servers need gateway 1.0.0. Back up the database first, then follow
+> **[the upgrade steps](https://motavar.github.io/HF_WastelandZ_SETUP/#upgrade-steps)**. Servers on local files only need a restart.
+
 > ### 📖 [Read the setup guide](https://motavar.github.io/HF_WastelandZ_SETUP/)
 > The full step-by-step as a web page — pick Windows or
 > Linux, and follow the numbered steps.

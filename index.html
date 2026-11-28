@@ -50,6 +50,17 @@
   .top .spacer{flex:1}
   .ping{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint)}
   .ping b{color:var(--ok)}
+  .release-box{border:2px solid var(--rust);border-radius:10px;background:var(--bg-card);padding:18px 24px 20px;margin:18px 0 6px}
+  .release-box .tag{font-family:var(--font-display);font-weight:700;font-size:12px;letter-spacing:.28em;color:var(--rust);text-transform:uppercase}
+  .release-box h2{margin:6px 0 2px;font-size:30px}
+  .release-box .line{font-family:var(--font-display);font-weight:700;font-size:18px;margin:0 0 10px}
+  .release-box ul{margin:8px 0 14px;padding-left:20px;columns:2;column-gap:34px}
+  .release-box li{margin:0 0 5px;break-inside:avoid}
+  .release-box .btns{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 12px}
+  .release-box .btn{font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.08em;border-radius:6px;padding:9px 16px;text-decoration:none;color:#fff;background:var(--rust)}
+  .release-box .btn.alt{background:#5865F2}
+  .release-box .own{margin:0;font-size:14px}
+  @media(max-width:700px){.release-box ul{columns:1}}
   .discord{font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.08em;color:#fff;background:#5865F2;border-radius:6px;padding:7px 14px;text-decoration:none;white-space:nowrap}
   .discord:hover,.discord:focus{background:#4752c4;color:#fff}
   @media(max-width:560px){.ping{display:none}}
@@ -337,6 +348,33 @@
 <div class="wrap" style="padding-top:18px">
   <p style="color:#e02020;font-weight:700;font-size:16px;letter-spacing:.04em;border:2px solid #e02020;border-radius:8px;padding:10px 16px;text-align:center;margin:0">(EXPERIMENTAL DOCUMENTATION - UNTESTED)</p>
   <p class="muted" style="text-align:center;font-size:13px;margin:8px 0 0">Written with AI assistance — the information here may not be correct. As a server admin, you use this guide at your own risk. Full disclaimer shown on first visit.</p>
+</div>
+
+<div class="wrap">
+  <div class="release-box">
+    <div class="tag">Current release &middot; 2026-11-28</div>
+    <h2>Wasteland-Z 1.0.22</h2>
+    <p class="line">Hold what&rsquo;s yours.</p>
+    <ul>
+      <li><b>Bases:</b> carry a base console, set it down and deploy it.</li>
+      <li><b>Bases on wheels:</b> deploy a construction truck as a base, pack it up and drive on.</li>
+      <li><b>Base storage:</b> your own storage at any base you can use, plus a shared one per base.</li>
+      <li><b>Garages:</b> store any vehicle at a vehicle store with everything in it.</li>
+      <li><b>Airdrops:</b> a sealed container drops under red smoke. Break the lock, or tow it away.</li>
+      <li><b>Town capture:</b> hold a town and its store opens for your side.</li>
+      <li><b>House search:</b> search furniture in houses for loot.</li>
+      <li><b>Missions:</b> missions can change weather and time of day.</li>
+      <li><b>New HUD:</b> minimap, compass, load meter and alert themes.</li>
+      <li><b>Spawning:</b> spawn in a town where your squad is. A warning when a stranger enters your town.</li>
+      <li><b>Stats:</b> kills, deaths, money and missions counted, with Top 10 leaderboards.</li>
+      <li><b>Server owners:</b> a new in-game menu, custom gun stores, item tiers and a mission editor.</li>
+    </ul>
+    <div class="btns">
+      <a class="btn" href="https://reforger.armaplatform.com/workshop/68A616565DECAB19-Wasteland-Z" target="_blank" rel="noopener">GET IT ON THE WORKSHOP</a>
+      <a class="btn alt" href="https://discord.gg/QKV8hEGBfc" target="_blank" rel="noopener">JOIN OUR DISCORD</a>
+    </div>
+    <p class="own"><b>Before you update:</b> database servers need gateway 1.0.0. Back up the database first, then follow <a href="#upgrade-steps">the upgrade steps</a>. Servers on local files only need a restart.</p>
+  </div>
 </div>
 
 <div class="wrap">
