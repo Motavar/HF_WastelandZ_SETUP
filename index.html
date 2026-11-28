@@ -50,6 +50,9 @@
   .top .spacer{flex:1}
   .ping{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint)}
   .ping b{color:var(--ok)}
+  .discord{font-family:var(--font-display);font-weight:700;font-size:13px;letter-spacing:.08em;color:#fff;background:#5865F2;border-radius:6px;padding:7px 14px;text-decoration:none;white-space:nowrap}
+  .discord:hover,.discord:focus{background:#4752c4;color:#fff}
+  @media(max-width:560px){.ping{display:none}}
   @media(max-width:560px){.mark small{display:none}}
 
   /* ---- hero band ---- */
@@ -325,6 +328,7 @@
   <div class="wrap">
     <a class="mark" href="#top">W<span class="z">z</span><small>Server Setup</small></a>
     <span class="spacer"></span>
+    <a class="discord" href="https://discord.gg/QKV8hEGBfc" target="_blank" rel="noopener">JOIN OUR DISCORD</a>
     <span class="ping">health check &rarr; <b>/api/ping</b></span>
   </div>
 </header>
