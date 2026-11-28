@@ -1851,6 +1851,11 @@ TO:    &lt;profile&gt;/hf_wastelandz/missions/rewards/</pre></div>
     <p><b>3.</b> Check that the new gateway is there:</p>
     <div class="code"><pre><span class="p">ls</span> /opt/wastelandz_setup</pre></div>
     <p><b>You should see:</b> a folder <code class="inline">gateway-1.0.0</code> in the list.</p>
+    <div class="note tip"><div class="h">Optional: remove the downloaded copy</div>
+    <p><b>What it is:</b> command 1 left a folder <code class="inline">/tmp/HF_WastelandZ_SETUP-main</code> on the server. It is the download itself. Command 2 copied everything in it to <code class="inline">/opt/wastelandz_setup</code>, and nothing uses it after that.</p>
+    <p><b>Why remove it:</b> only to keep the server tidy. It is under 2 MB. Leaving it does no harm, and Linux empties <code class="inline">/tmp</code> by itself at the next reboot.</p>
+    <div class="code"><pre><span class="p">rm</span> -rf /tmp/HF_WastelandZ_SETUP-main</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back. This does not touch <code class="inline">/opt/wastelandz_setup</code>, your gateway or your database. Run it only after command 3 showed <code class="inline">gateway-1.0.0</code>.</p></div>
     <details class="src"><summary>You cloned the kit with git (git pull)</summary>
     <p>If you put the kit on the server with <code class="inline">git clone</code>, this does the same as the three commands:</p>
     <div class="code"><pre><span class="p">cd</span> /opt/wastelandz_setup
