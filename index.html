@@ -1840,6 +1840,19 @@ TO:    &lt;profile&gt;/hf_wastelandz/missions/rewards/</pre></div>
     <div class="code"><pre><span class="p">cd</span> /opt/wastelandz_setup
 <span class="p">git</span> pull</pre></div>
     <p><b>You should see:</b> a list of changed files that includes <code class="inline">gateway-1.0.0</code>, or <code class="inline">Already up to date.</code></p>
+    <p class="muted">If you see <code class="inline">fatal: not a git repository</code>: the kit on your server was copied in, not cloned with git. Use the commands in the next box instead.</p>
+    <details class="src"><summary>You set up without git (three commands on the server)</summary>
+    <p><b>1.</b> Download and unpack the kit into <code class="inline">/tmp</code>:</p>
+    <div class="code"><pre><span class="p">cd</span> /tmp
+<span class="p">curl</span> -L https://github.com/Motavar/HF_WastelandZ_SETUP/archive/refs/heads/main.tar.gz | tar xz</pre></div>
+    <p><b>You should see:</b> a download counter, then the prompt comes back. There is now a folder <code class="inline">/tmp/HF_WastelandZ_SETUP-main</code>.</p>
+    <p><b>2.</b> Copy it over the kit folder:</p>
+    <div class="code"><pre><span class="p">cp</span> -r /tmp/HF_WastelandZ_SETUP-main/. /opt/wastelandz_setup/</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back. If you see <code class="inline">Permission denied</code>, run the same line with <code class="inline">sudo</code> in front.</p>
+    <p><b>3.</b> Check that the new gateway is there:</p>
+    <div class="code"><pre><span class="p">ls</span> /opt/wastelandz_setup</pre></div>
+    <p><b>You should see:</b> a folder <code class="inline">gateway-1.0.0</code> in the list. Go to step 8.</p>
+    </details>
     <details class="src"><summary>You set up without git (drag and drop with WinSCP)</summary>
     <p><b>1.</b> On your PC, click the download link at the top of this step and save the file in your Downloads folder. The file is named <code class="inline">HF_WastelandZ_SETUP-main.zip</code>.</p>
     <p><b>2.</b> Unzip it. On Windows: right-click the file, choose <b>Extract All</b>, then press <b>Extract</b>. You get a folder named <code class="inline">HF_WastelandZ_SETUP-main</code>.</p>
