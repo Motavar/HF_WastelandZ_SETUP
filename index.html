@@ -1836,12 +1836,7 @@ TO:    &lt;profile&gt;/hf_wastelandz/missions/rewards/</pre></div>
     <p class="lede"><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/archive/refs/heads/main.zip"><b>&#11015; Download the gateway 1.0.0 kit (ZIP)</b></a></p>
     <div class="os-panel windows"><p>Click the link above and save the file in your <b>Downloads</b> folder. The file is named <code class="inline">HF_WastelandZ_SETUP-main.zip</code>. It holds the whole kit; the gateway is one folder inside it.</p>
     <p><b>You should see:</b> <code class="inline">HF_WastelandZ_SETUP-main.zip</code> in your Downloads folder.</p></div>
-    <div class="os-panel linux"><p>On Linux you do not need the ZIP when you set up with <code class="inline">git</code>. The kit is already on your server. This command brings it up to date:</p>
-    <div class="code"><pre><span class="p">cd</span> /opt/wastelandz_setup
-<span class="p">git</span> pull</pre></div>
-    <p><b>You should see:</b> a list of changed files that includes <code class="inline">gateway-1.0.0</code>, or <code class="inline">Already up to date.</code></p>
-    <p class="muted">If you see <code class="inline">fatal: not a git repository</code>: the kit on your server was copied in, not cloned with git. Use the commands in the next box instead.</p>
-    <details class="src"><summary>You set up without git (three commands on the server)</summary>
+    <div class="os-panel linux"><p>On Linux you do not need the ZIP. These three commands put the new kit on your server. They work on every server, however it was set up.</p>
     <p><b>1.</b> Download and unpack the kit into <code class="inline">/tmp</code>:</p>
     <div class="code"><pre><span class="p">cd</span> /tmp
 <span class="p">curl</span> -L https://github.com/Motavar/HF_WastelandZ_SETUP/archive/refs/heads/main.tar.gz | tar xz</pre></div>
@@ -1851,9 +1846,15 @@ TO:    &lt;profile&gt;/hf_wastelandz/missions/rewards/</pre></div>
     <p><b>You should see:</b> nothing is printed and the prompt comes back. If you see <code class="inline">Permission denied</code>, run the same line with <code class="inline">sudo</code> in front.</p>
     <p><b>3.</b> Check that the new gateway is there:</p>
     <div class="code"><pre><span class="p">ls</span> /opt/wastelandz_setup</pre></div>
-    <p><b>You should see:</b> a folder <code class="inline">gateway-1.0.0</code> in the list. Go to step 8.</p>
+    <p><b>You should see:</b> a folder <code class="inline">gateway-1.0.0</code> in the list.</p>
+    <details class="src"><summary>You cloned the kit with git (git pull)</summary>
+    <p>If you put the kit on the server with <code class="inline">git clone</code>, this does the same as the three commands:</p>
+    <div class="code"><pre><span class="p">cd</span> /opt/wastelandz_setup
+<span class="p">git</span> pull</pre></div>
+    <p><b>You should see:</b> a list of changed files that includes <code class="inline">gateway-1.0.0</code>, or <code class="inline">Already up to date.</code></p>
+    <p class="muted">If you see <code class="inline">fatal: not a git repository</code>: the kit was copied in, not cloned. Use the three commands above.</p>
     </details>
-    <details class="src"><summary>You set up without git (drag and drop with WinSCP)</summary>
+    <details class="src"><summary>No command line (drag and drop with WinSCP)</summary>
     <p><b>1.</b> On your PC, click the download link at the top of this step and save the file in your Downloads folder. The file is named <code class="inline">HF_WastelandZ_SETUP-main.zip</code>.</p>
     <p><b>2.</b> Unzip it. On Windows: right-click the file, choose <b>Extract All</b>, then press <b>Extract</b>. You get a folder named <code class="inline">HF_WastelandZ_SETUP-main</code>.</p>
     <p><b>3.</b> Open that folder until you see the folders <code class="inline">gateway-1.0.0</code>, <code class="inline">configs</code>, <code class="inline">missions</code> and <code class="inline">server</code>.</p>
