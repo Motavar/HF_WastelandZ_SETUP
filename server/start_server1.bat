@@ -7,7 +7,7 @@ rem
 rem  TO STOP FOR GOOD: just close this window (the X), or run
 rem  stop_server1.bat. The gateway is separate and stays up.
 rem
-rem  Updated for Arma Reforger 1.8 - 2026-08-17: the loop now runs SteamCMD
+rem  For Arma Reforger 1.9.0.42 or newer. The loop runs SteamCMD
 rem  before each start, so the server is never behind its clients (a server on
 rem  an older build than the players is unjoinable).
 rem

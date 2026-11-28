@@ -4,10 +4,10 @@ Everything to install and run the Arma Reforger dedicated server for
 Wasteland-Z on Windows or Linux — full walkthrough in the main guide
 ([`index.html`](../index.html), "Install the game server" + "Run" sections).
 
-**Updated for Arma Reforger 1.8 — 2026-08-17.** The service files and
-`start_server1.bat` now run SteamCMD before every start, so the server is never
+**For Arma Reforger 1.9.0.42 or newer.** The service files and
+`start_server1.bat` run SteamCMD before every start, so the server is never
 behind its clients (a server on an older build than the players is unjoinable).
-The Linux units also gained `network-online.target`, a bounded restart loop, and
+The Linux units also have `network-online.target`, a bounded restart loop, and
 shutdown timeouts.
 
 Two checks worth running after you copy a service file — they catch the two

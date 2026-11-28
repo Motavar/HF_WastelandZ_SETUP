@@ -1,5 +1,5 @@
 # WastelandZ Game Server 1 — systemd service (Linux)
-# Updated for Arma Reforger 1.8 — 2026-08-17
+# For Arma Reforger 1.9.0.42 or newer
 #
 # 1. Copy to /etc/systemd/system/wz-server1.service   (drop the .example)
 # 2. Change "youruser" below to your Linux username   <-- MOST COMMON MISTAKE

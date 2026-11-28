@@ -382,7 +382,8 @@
 
   <h3>What's in this download</h3>
   <div class="files"><dl>
-    <dt>gateway-0.9.6/</dt><dd>The gateway. Copy this whole folder to your server.</dd>
+    <dt>gateway-1.0.0/</dt><dd>The gateway. Copy this whole folder to your server.</dd>
+    <dt>gateway-0.9.6/</dt><dd>The previous gateway, for mod 1.0.18 to 1.0.21. Not for a new server.</dd>
     <dt>configs/</dt><dd>Example settings. Optional &mdash; the server makes its own on first start.</dd>
     <dt>missions/</dt><dd>Mission reward templates.</dd>
     <dt>server/</dt><dd>Install script, example <code class="inline">server1.json</code>, start/stop scripts.</dd>
@@ -419,7 +420,8 @@
   <p class="muted">Linux shown; Windows is the same shape under <code class="inline">C:\reforger\</code>. <b>The one that trips people up:</b> the Wasteland-Z config files sit under an extra <b><code class="inline">profile/</code></b> folder.</p>
   <div class="code"><pre>/opt/
 ├── wastelandz_setup/          <span class="c"># THIS KIT (git clone) — reference copies, read-only</span>
-│   ├── gateway-0.9.6/       <span class="c"># gateway 0.9.6 - copy THIS folder</span>
+│   ├── gateway-1.0.0/       <span class="c"># gateway 1.0.0 - copy THIS folder</span>
+│   ├── gateway-0.9.6/       <span class="c"># the previous gateway - not for a new server</span>
 │   ├── configs/                 <span class="c"># reference *.example HF settings (optional pre-tuning)</span>
 │   ├── missions/                <span class="c"># mission reward templates + in-game authoring guide</span>
 │   └── server/                  <span class="c"># systemd + server1/2.json examples + SteamCMD script</span>
@@ -427,7 +429,8 @@
 ├── wastelandz-gateway/        <span class="c"># the RUNNING gateway (copied out of the kit)</span>
 │   ├── config.py                <span class="c"># YOUR DB password + gateway key — never share or commit</span>
 │   ├── gateway.py               <span class="c"># the Flask service</span>
-│   ├── setup_database.sql       <span class="c"># builds the tables (tables only — holds NO credentials)</span>
+│   ├── setup_database.sql       <span class="c"># the tables; the gateway applies it itself (holds NO credentials)</span>
+│   ├── migrations/              <span class="c"># database upgrade steps; the gateway runs them itself</span>
 │   └── venv/                    <span class="c"># isolated Python you create (Ubuntu 24.04 / PEP 668)</span>
 │
 └── reforger/                  <span class="c"># the game server</span>
@@ -541,21 +544,22 @@ FLUSH PRIVILEGES;</pre></div>
 
   <div class="step"><span class="n">3</span>
     <h4>Check the login works</h4>
-    <p>In <b>Command Prompt</b>, in the folder where you unzipped this download:</p>
-    <div class="code"><pre><span class="p">mysql</span> -u wastelandz -p wastelandz &lt; gateway-0.9.6\setup_database.sql</pre></div>
-    <p class="muted">It asks for the <code class="inline">wastelandz</code> password. <b>No error means it worked.</b> Optional: the gateway builds the tables itself on start; this only catches a wrong password early.</p>
+    <p>In <b>Command Prompt</b>:</p>
+    <div class="code"><pre><span class="p">mysql</span> -u wastelandz -p wastelandz</pre></div>
+    <p class="muted">It asks for the <code class="inline">wastelandz</code> password. A <code class="inline">mysql&gt;</code> prompt means the login works. Type <code class="inline">exit</code>.</p>
+    <div class="note warn"><div class="h">Do not load setup_database.sql yourself</div><p>Leave the database empty. Gateway 1.0.0 creates the tables on its first start. If the tables are loaded by hand first, the gateway prints <code class="inline">NOT READY</code> and does not start &mdash; see <b>Troubleshooting</b>.</p></div>
   </div>
 
   <div class="step"><span class="n">4</span>
     <h4>Put the gateway in place</h4>
-    <p>Copy the whole <code class="inline">gateway-0.9.6</code> folder somewhere permanent, e.g. <code class="inline">C:\wastelandz-gateway</code>. Open Command Prompt <b>in that folder</b> and run:</p>
+    <p>Copy the whole <code class="inline">gateway-1.0.0</code> folder somewhere permanent, e.g. <code class="inline">C:\wastelandz-gateway</code>. Open Command Prompt <b>in that folder</b> and run:</p>
     <div class="code"><pre><span class="p">pip</span> install -r requirements.txt</pre></div>
   </div>
 
   <div class="step"><span class="n">5</span>
     <h4>Enter your settings</h4>
     <p>Generate a key and copy the line it prints. <b>Every server needs its own.</b></p>
-    <div class="code"><pre><span class="p">python3</span> -c "import secrets; print(secrets.token_hex(32))"</pre></div>
+    <div class="code"><pre><span class="p">python</span> -c "import secrets; print(secrets.token_hex(32))"</pre></div>
     <p>Copy <code class="inline">config.example.py</code> to <code class="inline">config.py</code>, open it in Notepad and set:</p>
     <ul class="clean">
       <li><code class="inline">DB_PASSWORD</code> &mdash; the password from Step 2.</li>
@@ -567,7 +571,7 @@ FLUSH PRIVILEGES;</pre></div>
 
   <div class="step"><span class="n">6</span>
     <h4>Start it and check</h4>
-    <p>Double-click <code class="inline">start_gateway.bat</code>. A window opens and <b>stays open</b> &mdash; leave it running. It should say <code class="inline">Database connection: OK</code>.</p>
+    <p>Double-click <code class="inline">start_gateway.bat</code>. A window opens and <b>stays open</b> &mdash; leave it running. It should say <code class="inline">Database connection: OK</code>, then <code class="inline">READY - new database created.</code></p>
     <p class="muted">Then open this in a browser:</p>
     <div class="code"><pre>http://127.0.0.1:5000/api/ping</pre></div>
     <p class="muted">You should see <code class="inline">"status":"ok"</code>.</p>
@@ -765,21 +769,21 @@ FLUSH PRIVILEGES;</pre></div>
     <h4>Set up the gateway</h4>
     <p>Copy the gateway into its own folder and install it:</p>
     <div class="code"><pre><span class="p">sudo</span> mkdir -p /opt/wastelandz-gateway
-<span class="p">sudo</span> cp -r /opt/wastelandz_setup/gateway-0.9.6/. /opt/wastelandz-gateway/
+<span class="p">sudo</span> cp -r /opt/wastelandz_setup/gateway-1.0.0/. /opt/wastelandz-gateway/
 <span class="p">sudo</span> chown -R $USER:$USER /opt/wastelandz-gateway
 
-<span class="c"># check the database login (also builds the tables)</span>
-<span class="p">cd</span> /opt/wastelandz-gateway
-<span class="p">mysql</span> -u wastelandz -p wastelandz &lt; setup_database.sql
-
 <span class="c"># install the gateway into its own Python environment</span>
+<span class="p">cd</span> /opt/wastelandz-gateway
 <span class="p">sudo</span> apt install -y python3-venv
 <span class="p">python3</span> -m venv venv
 <span class="p">source</span> venv/bin/activate
 <span class="p">pip</span> install -r requirements.txt
 
 <span class="p">sudo</span> chown -R $USER:$USER /opt/wastelandz-gateway</pre></div>
-    <p class="muted">The <code class="inline">mysql</code> line asks for the <code class="inline">wastelandz</code> password from Step 4. <b>No output means it worked.</b></p>
+    <p>Check the database login:</p>
+    <div class="code"><pre><span class="p">mysql</span> -u wastelandz -p wastelandz</pre></div>
+    <p class="muted">It asks for the <code class="inline">wastelandz</code> password from Step 4. A <code class="inline">mysql&gt;</code> prompt means the login works. Type <code class="inline">exit</code>.</p>
+    <div class="note warn"><div class="h">Do not load setup_database.sql yourself</div><p>Leave the database empty. Gateway 1.0.0 creates the tables on its first start. If the tables are loaded by hand first, the gateway prints <code class="inline">NOT READY</code> and does not start &mdash; see <b>Troubleshooting</b>.</p></div>
     <p class="muted">The gateway folder must be owned by the same user you put in the service&rsquo;s <code class="inline">User=</code> line in Part 2. The last line above does that for the account you are logged in as.</p>
     <details class="src"><summary>Older system, no venv</summary>
     <p>On older Ubuntu/Debian you can install into system Python. Step 7 and the service then use <code class="inline">python3</code> instead of <code class="inline">venv/bin/python</code>:</p>
@@ -806,7 +810,7 @@ FLUSH PRIVILEGES;</pre></div>
   <div class="step"><span class="n">7</span>
     <h4>Test that it runs</h4>
     <div class="code"><pre><span class="p">venv/bin/python</span> gateway.py</pre></div>
-    <p class="muted">It holds the terminal &mdash; that&rsquo;s normal. Look for <code class="inline">Database connection: OK</code>, then press <span class="kbd">Ctrl</span>+<span class="kbd">C</span>. Part 2 runs it properly.</p>
+    <p class="muted">It holds the terminal &mdash; that&rsquo;s normal. Look for <code class="inline">Database connection: OK</code> and <code class="inline">READY - new database created.</code>, then press <span class="kbd">Ctrl</span>+<span class="kbd">C</span>. Part 2 runs it properly.</p>
   </div>
 
   <div class="step"><span class="n">8</span>
@@ -880,12 +884,14 @@ FLUSH PRIVILEGES;</pre></div>
     <p class="muted">Paste this in, change <code class="inline">youruser</code> to your Linux username, and save (<span class="kbd">Ctrl</span>+<span class="kbd">O</span>, <span class="kbd">Enter</span>, <span class="kbd">Ctrl</span>+<span class="kbd">X</span>):</p>
     <div class="code"><pre><span class="c">[Unit]</span>
 Description=WastelandZ Gateway
-After=network.target mysql.service
+Wants=network-online.target
+After=network-online.target mysql.service
 
 <span class="c">[Service]</span>
 WorkingDirectory=/opt/wastelandz-gateway
 ExecStart=/opt/wastelandz-gateway/venv/bin/python /opt/wastelandz-gateway/gateway.py
-Restart=on-failure
+Restart=always
+RestartSec=10
 User=<span class="p">youruser</span>
 
 <span class="c">[Install]</span>
@@ -1751,81 +1757,224 @@ TO:    &lt;profile&gt;/hf_wastelandz/missions/rewards/</pre></div>
 </div></div>
 
 <section><div class="wrap">
-  <div class="part-head"><span class="part-badge">Start here</span><h2>Restart your server.</h2></div>
-  <p class="lede">The mod downloads itself from the Workshop every time the server starts. The gateway is
-  <b>0.9.6</b>, the same one every current mod uses, so on a running server the whole upgrade is a restart
-  &mdash; same gateway, same database, no backup.</p>
-
-  <div class="note warn"><div class="h">The two halves move together</div>
-  <p>The mod checks the gateway version at startup. They are not interchangeable.</p>
-  <p>On a mismatch the server still starts &mdash; it prints <code class="inline">GATEWAY VERSION MISMATCH</code>
-  and keeps running while every save quietly fails. The banner the gateway prints on start must read
-  <code class="inline">WastelandZ Gateway v0.9.6</code>.</p></div>
+  <div class="part-head"><span class="part-badge">Start here</span><h2>This release needs gateway 1.0.0.</h2></div>
+  <p class="lede">Three things to know before you start.</p>
+  <ul class="clean">
+    <li><b>Your server saves to the database through the gateway?</b> Mod 1.0.22 and newer needs gateway <b>1.0.0</b>. Until the gateway is 1.0.0, the new mod saves nothing and loads nothing. Do the steps below.</li>
+    <li><b>Your server saves to local files (<code class="inline">STORAGE_MODE LOCAL</code>)?</b> It has no gateway. Restart the server. There is nothing else to do.</li>
+    <li><b>Back up the database first.</b> Gateway 1.0.0 changes the database the first time it starts. After that, the only way back to gateway 0.9.6 is a backup taken before that first start. Step 4 below takes the backup.</li>
+  </ul>
 
   <p class="muted"><b>Setting up for the first time?</b> Use the <i>New &mdash; Server Setup</i> tab instead.
-  <b>Bringing back a server from an older release?</b> Its database needs a one-time upgrade first &mdash; see the <a href="archive.html">archive</a>.</p>
+  <b>On a gateway older than 0.9.6?</b> Gateway 1.0.0 only upgrades a database that gateway 0.9.6 has used. Upgrade to 0.9.6 first &mdash; see the <a href="archive.html">archive</a> &mdash; start it once, then come back here.</p>
 </div></section>
 
 <section><div class="wrap">
-  <div class="part-head"><span class="part-badge">Step by step</span><h2>Update the gateway.</h2></div>
-  <p class="muted">Only when a release says a new gateway is out. Five steps, about ten minutes. Stop the game server first so nobody is playing.</p>
+  <div class="part-head" id="upgrade-steps" data-open="1"><span class="part-badge">Step by step</span><h2>Upgrade the gateway from 0.9.6 to 1.0.0.</h2></div>
+  <div class="note tip"><div class="h">First: pick Windows or Linux</div>
+  <p>Use the <b>Choose your system</b> bar at the top of this page. The commands are different on each system, and the steps below change when you pick.</p></div>
+
+  <div class="os-panel windows"><div class="note"><div class="h">How to run a command on Windows</div>
+  <p>Press the <span class="kbd">Windows</span> key, type <code class="inline">cmd</code> and press <span class="kbd">Enter</span>. A black window named <b>Command Prompt</b> opens. Press <b>Copy</b> on a command box on this page, click in the black window, press <span class="kbd">Ctrl</span>+<span class="kbd">V</span>, then press <span class="kbd">Enter</span>. Keep the window open for all the steps.</p>
+  <p class="muted">The commands use the folders from this guide: the gateway in <code class="inline">C:\wastelandz-gateway</code> and the start scripts in <code class="inline">C:\reforger\scripts</code>. If you installed somewhere else, use your folder.</p></div></div>
+  <div class="os-panel linux"><div class="note"><div class="h">How to run a command on Linux</div>
+  <p>Log in to the server over SSH, the same way as in setup. Type or paste each command there and press <span class="kbd">Enter</span>.</p>
+  <p class="muted">The commands use the folders from this guide: the gateway in <code class="inline">/opt/wastelandz-gateway</code> and the kit in <code class="inline">/opt/wastelandz_setup</code>. If you installed somewhere else, use your folder.</p></div></div>
+
+  <p class="muted">Fifteen steps. Do them in order. You run no SQL: the gateway upgrades the database itself in step 12.</p>
 
   <div class="step"><span class="n">1</span>
-    <h4>Stop the gateway and back it up</h4>
-    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> systemctl stop wz-server1 wz-gateway
-<span class="p">cp</span> -r /opt/wastelandz-gateway /opt/wastelandz-gateway.bak
-<span class="p">cp</span> /opt/wastelandz-gateway/config.py ~/config.py.bak
-<span class="p">sudo</span> mysqldump wastelandz &gt; ~/wastelandz_backup_$(date +%F).sql</pre></div></div>
-    <div class="os-panel windows"><p>Close the <b>WZ-Server</b> and <b>WZ-Gateway</b> windows, then in Command Prompt:</p>
-    <div class="code"><pre><span class="p">xcopy</span> /E /I /Y C:\wastelandz-gateway C:\wastelandz-gateway.bak
-<span class="p">copy</span> C:\wastelandz-gateway\config.py %USERPROFILE%\config.py.bak
-<span class="p">mysqldump</span> -u wastelandz -p --result-file=%USERPROFILE%\wastelandz_backup.sql wastelandz</pre></div></div>
-    <p class="muted">That is the gateway folder, your settings file and the whole player database.</p>
+    <h4>Stop the game server and the gateway</h4>
+    <div class="os-panel windows"><p>Close every game server window. The first one is titled <b>WZ-Server-1</b>. Then close the gateway window. It is titled <b>WZ-Gateway</b> when <code class="inline">start_all.bat</code> started it.</p>
+    <p><b>You should see:</b> those windows are gone.</p></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> systemctl stop wz-server1 wz-gateway</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back.</p>
+    <p class="muted">Running more servers? Stop those too, for example <code class="inline">sudo systemctl stop wz-server2</code>.</p></div>
   </div>
 
   <div class="step"><span class="n">2</span>
-    <h4>Download the new gateway</h4>
-    <div class="os-panel linux"><div class="code"><pre><span class="p">cd</span> /opt/wastelandz_setup
-<span class="p">git</span> pull
-<span class="p">ls</span> -d gateway-*</pre></div>
-    <p class="muted">The folder name is the gateway version, e.g. <code class="inline">gateway-0.9.6</code>.</p></div>
-    <div class="os-panel windows"><p><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/archive/refs/heads/main.zip"><b>Download the kit (ZIP)</b></a> from GitHub and unzip it. Inside is a folder named after the gateway version, e.g. <code class="inline">gateway-0.9.6</code>.</p></div>
-    <p class="muted">No git on Linux? Use the same <a href="https://github.com/Motavar/HF_WastelandZ_SETUP/archive/refs/heads/main.zip">ZIP</a>.</p>
+    <h4>Copy your old gateway folder</h4>
+    <p>This copy is how you put gateway 0.9.6 back if you ever need to.</p>
+    <div class="os-panel windows"><div class="code"><pre><span class="p">xcopy</span> /E /I /Y C:\wastelandz-gateway C:\wastelandz-gateway.bak</pre></div>
+    <p><b>You should see:</b> a list of file names, then a last line that ends with <code class="inline">File(s) copied</code>.</p>
+    <p class="muted">If the last line says <code class="inline">0 File(s) copied</code> instead: your gateway is in another folder. Use your folder in every command on this page.</p></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> cp -a /opt/wastelandz-gateway /opt/wastelandz-gateway.bak</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back.</p></div>
   </div>
 
   <div class="step"><span class="n">3</span>
-    <h4>Copy it over your gateway</h4>
-    <div class="os-panel linux"><div class="code"><pre><span class="p">cp</span> -r /opt/wastelandz_setup/gateway-0.9.6/. /opt/wastelandz-gateway/</pre></div></div>
-    <div class="os-panel windows"><p>From the folder where you unzipped the kit:</p>
-    <div class="code"><pre><span class="p">xcopy</span> /E /Y gateway-0.9.6 C:\wastelandz-gateway\</pre></div></div>
-    <p class="muted">Use the new folder&rsquo;s name if it is not 0.9.6. Your <code class="inline">config.py</code> is not in the kit, so nothing overwrites it.</p>
+    <h4>Save a second copy of your settings file</h4>
+    <p><code class="inline">config.py</code> is your settings file. It holds your database password and your gateway key.</p>
+    <div class="os-panel windows"><div class="code"><pre><span class="p">copy</span> C:\wastelandz-gateway\config.py %USERPROFILE%\config.py.bak</pre></div>
+    <p><b>You should see:</b> <code class="inline">1 file(s) copied.</code></p></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">cp</span> /opt/wastelandz-gateway/config.py ~/config.py.bak</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back.</p></div>
   </div>
 
   <div class="step"><span class="n">4</span>
+    <h4>Back up the database</h4>
+    <p>This saves every player&rsquo;s money, gear and progress into one file.</p>
+    <div class="os-panel windows"><div class="code"><pre><span class="p">mysqldump</span> -u wastelandz -p --result-file=%USERPROFILE%\wastelandz_backup.sql wastelandz</pre></div>
+    <p>It asks <code class="inline">Enter password:</code>. Type the <code class="inline">wastelandz</code> database password and press <span class="kbd">Enter</span>. It is the <code class="inline">DB_PASSWORD</code> line in your <code class="inline">config.py</code>. Nothing shows while you type.</p>
+    <p><b>You should see:</b> the prompt comes back.</p>
+    <p class="muted">If you see <code class="inline">'mysqldump' is not recognized</code> instead: Windows cannot find the MySQL programs. Stop here. Do not go on without a backup. <code class="inline">mysqldump</code> is in the <code class="inline">bin</code> folder of your MySQL install.</p></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> mysqldump wastelandz &gt; ~/wastelandz_backup_$(date +%F).sql</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back.</p></div>
+  </div>
+
+  <div class="step"><span class="n">5</span>
+    <h4>Check the backup file</h4>
+    <div class="os-panel windows"><div class="code"><pre><span class="p">findstr</span> /c:"Dump completed" %USERPROFILE%\wastelandz_backup.sql</pre></div></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">tail</span> -1 ~/wastelandz_backup_$(date +%F).sql</pre></div></div>
+    <p><b>You should see:</b> one line that contains <code class="inline">Dump completed</code>.</p>
+    <p class="muted">If you see nothing, or a different line: the backup did not finish. Do step 4 again. Do not go on until this check passes.</p>
+    <p class="muted">Keep this file until you are sure you are staying on 1.0.0. It holds every player&rsquo;s data in plain text, so do not share it.</p>
+  </div>
+
+  <div class="step"><span class="n">6</span>
+    <h4>Download the gateway 1.0.0 kit</h4>
+    <p class="lede"><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/archive/refs/heads/main.zip"><b>&#11015; Download the gateway 1.0.0 kit (ZIP)</b></a></p>
+    <div class="os-panel windows"><p>Click the link above and save the file in your <b>Downloads</b> folder. The file is named <code class="inline">HF_WastelandZ_SETUP-main.zip</code>. It holds the whole kit; the gateway is one folder inside it.</p>
+    <p><b>You should see:</b> <code class="inline">HF_WastelandZ_SETUP-main.zip</code> in your Downloads folder.</p></div>
+    <div class="os-panel linux"><p>On Linux you do not need the ZIP when you set up with <code class="inline">git</code>. The kit is already on your server. This command brings it up to date:</p>
+    <div class="code"><pre><span class="p">cd</span> /opt/wastelandz_setup
+<span class="p">git</span> pull</pre></div>
+    <p><b>You should see:</b> a list of changed files that includes <code class="inline">gateway-1.0.0</code>, or <code class="inline">Already up to date.</code></p>
+    <details class="src"><summary>You set up without git (drag and drop with WinSCP)</summary>
+    <p><b>1.</b> On your PC, click the download link at the top of this step and save the file in your Downloads folder. The file is named <code class="inline">HF_WastelandZ_SETUP-main.zip</code>.</p>
+    <p><b>2.</b> Unzip it. On Windows: right-click the file, choose <b>Extract All</b>, then press <b>Extract</b>. You get a folder named <code class="inline">HF_WastelandZ_SETUP-main</code>.</p>
+    <p><b>3.</b> Open that folder until you see the folders <code class="inline">gateway-1.0.0</code>, <code class="inline">configs</code>, <code class="inline">missions</code> and <code class="inline">server</code>.</p>
+    <p><b>4.</b> Connect <b>WinSCP</b> to the server, the same way as in setup. Drag those folders and files into <code class="inline">/opt/wastelandz_setup</code>. Let it replace the files that are already there.</p>
+    <p><b>You should see:</b> a folder <code class="inline">gateway-1.0.0</code> inside <code class="inline">/opt/wastelandz_setup</code> on the server.</p>
+    </details></div>
+  </div>
+
+  <div class="step"><span class="n">7</span>
+    <h4>Unzip the download</h4>
+    <div class="os-panel windows"><p>Open your <b>Downloads</b> folder. Right-click <code class="inline">HF_WastelandZ_SETUP-main.zip</code>, choose <b>Extract All</b>, then press <b>Extract</b>.</p>
+    <p><b>You should see:</b> a new folder named <code class="inline">HF_WastelandZ_SETUP-main</code>. Open it. If it shows one more folder with the same name, open that one too. You are in the right place when you see the folders <code class="inline">gateway-1.0.0</code>, <code class="inline">gateway-0.9.6</code>, <code class="inline">configs</code>, <code class="inline">missions</code> and <code class="inline">server</code>. The one you want is <code class="inline">gateway-1.0.0</code>.</p>
+    <p class="muted">If there is no <code class="inline">gateway-1.0.0</code> folder: this is an old download. Delete it and do step 6 again.</p></div>
+    <div class="os-panel linux"><p>Nothing to do on Linux. The files are already unpacked in <code class="inline">/opt/wastelandz_setup</code>. Go to step 8.</p></div>
+  </div>
+
+  <div class="step"><span class="n">8</span>
+    <h4>Go into the new gateway-1.0.0 folder</h4>
+    <div class="os-panel windows"><p>Open the <code class="inline">gateway-1.0.0</code> folder from step 7. Click the address bar at the top of the folder window, type <code class="inline">cmd</code> and press <span class="kbd">Enter</span>.</p>
+    <p><b>You should see:</b> a new Command Prompt window. The line in it ends with <code class="inline">gateway-1.0.0&gt;</code>. Use this window for steps 9 and 10.</p></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">cd</span> /opt/wastelandz_setup/gateway-1.0.0</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back.</p>
+    <p class="muted">If you see <code class="inline">No such file or directory</code> instead: the new kit did not arrive. Do step 6 again.</p></div>
+  </div>
+
+  <div class="step"><span class="n">9</span>
+    <h4>Check you have the right version</h4>
+    <p>Do this before anything is copied over your old gateway.</p>
+    <div class="os-panel windows"><div class="code"><pre><span class="p">findstr</span> /b GATEWAY_VERSION gateway.py</pre></div></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">grep</span> ^GATEWAY_VERSION gateway.py</pre></div></div>
+    <p><b>You should see</b> exactly this line:</p>
+    <div class="code"><pre>GATEWAY_VERSION = "1.0.0"</pre></div>
+    <p class="muted">If you see another number, nothing, or an error: <b>stop</b>. You are in the wrong folder or this is an old download. Copy nothing. Go back to step 6.</p>
+  </div>
+
+  <div class="step"><span class="n">10</span>
+    <h4>Copy the new gateway over the old one</h4>
+    <div class="os-panel windows"><p>In the same window as step 9:</p>
+    <div class="code"><pre><span class="p">xcopy</span> /E /Y . C:\wastelandz-gateway\</pre></div>
+    <p><b>You should see:</b> a list of file names, then a last line that says <code class="inline">27 File(s) copied</code>.</p></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">cp</span> -r /opt/wastelandz_setup/gateway-1.0.0/. /opt/wastelandz-gateway/</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back.</p></div>
+    <p class="muted">This copies the whole folder, including <code class="inline">migrations</code> and <code class="inline">setup_database.sql</code>. The gateway does not start without them. Your <code class="inline">config.py</code> is not in the kit, so nothing overwrites it.</p>
+  </div>
+
+  <div class="step"><span class="n">11</span>
     <h4>Install the requirements</h4>
+    <p>The requirements are the Python packages the gateway uses. This command installs any that are missing.</p>
     <div class="os-panel linux"><div class="code"><pre><span class="p">cd</span> /opt/wastelandz-gateway
 <span class="p">source</span> venv/bin/activate
 <span class="p">pip</span> install -r requirements.txt</pre></div></div>
     <div class="os-panel windows"><div class="code"><pre><span class="p">cd</span> /d C:\wastelandz-gateway
 <span class="p">pip</span> install -r requirements.txt</pre></div></div>
+    <p><b>You should see:</b> lines that start with <code class="inline">Requirement already satisfied</code>, or a last line that starts with <code class="inline">Successfully installed</code>.</p>
+    <p class="muted">If you see a line that starts with <code class="inline">ERROR</code> instead: stop and read it. Do not go on to step 12.</p>
   </div>
 
-  <div class="step"><span class="n">5</span>
-    <h4>Start it and check</h4>
-    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> systemctl start wz-gateway
-<span class="p">curl</span> http://127.0.0.1:5000/api/ping
-<span class="p">sudo</span> systemctl start wz-server1</pre></div></div>
-    <div class="os-panel windows"><p>Double-click <code class="inline">start_all.bat</code>, then open <code class="inline">http://127.0.0.1:5000/api/ping</code> in a browser.</p></div>
-    <p>You want <code class="inline">"status":"ok"</code>, and the first line the gateway prints must name the new version:</p>
-    <div class="code"><pre>  WastelandZ Gateway v0.9.6</pre></div>
-    <p class="muted">Then join the server and check your gear and money are there.</p>
-    <details class="src"><summary>Something wrong? Put the old gateway back</summary>
-    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> systemctl stop wz-server1 wz-gateway
-<span class="p">cp</span> -r /opt/wastelandz-gateway.bak/. /opt/wastelandz-gateway/
-<span class="p">sudo</span> systemctl start wz-gateway wz-server1</pre></div></div>
-    <div class="os-panel windows"><p>Close the windows, then:</p><div class="code"><pre><span class="p">xcopy</span> /E /Y C:\wastelandz-gateway.bak C:\wastelandz-gateway\</pre></div></div>
-    </details>
+  <div class="step"><span class="n">12</span>
+    <h4>Start the gateway by itself</h4>
+    <p>This first start upgrades the database. <b>Steps 4 and 5 must be done before it.</b> Start only the gateway, not the game server.</p>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">cd</span> /opt/wastelandz-gateway
+<span class="p">venv/bin/python</span> gateway.py</pre></div></div>
+    <div class="os-panel windows"><p>Open the folder <code class="inline">C:\wastelandz-gateway</code> and double-click <code class="inline">start_gateway.bat</code>. A window opens.</p></div>
+    <p>It asks nothing. <b>You should see</b> these lines among the ones it prints:</p>
+    <div class="code"><pre>  WastelandZ Gateway v1.0.0
+[GATEWAY] Database connection: OK
+[UPGRADE] THIS DATABASE IS BEING UPGRADED BEFORE THE GATEWAY SERVES.
+[UPGRADE] READY - the database is upgraded and checked.</pre></div>
+    <p><b><code class="inline">READY</code></b> means the database is upgraded and the gateway is running. Go to step 13.</p>
+    <p class="muted">If you see <code class="inline">NOT READY</code> instead: the gateway has stopped and is not running. The line that starts <code class="inline">Why:</code> gives the cause. Find that cause under <a href="#not-ready"><b>Troubleshooting</b></a>, fix it, and do this step again.</p>
   </div>
+
+  <div class="step"><span class="n">13</span>
+    <h4>Start everything the normal way</h4>
+    <div class="os-panel windows"><p>Close the gateway window from step 12. Then open the folder <code class="inline">C:\reforger\scripts</code> and double-click <code class="inline">start_all.bat</code>.</p>
+    <p><b>You should see:</b> a window titled <b>WZ-Gateway</b> opens. A few seconds later a window titled <b>WZ-Server-1</b> opens.</p></div>
+    <div class="os-panel linux"><p>Press <span class="kbd">Ctrl</span>+<span class="kbd">C</span> to stop the gateway in the terminal, then:</p>
+    <div class="code"><pre><span class="p">sudo</span> systemctl start wz-gateway wz-server1</pre></div>
+    <p><b>You should see:</b> nothing is printed and the prompt comes back.</p></div>
+  </div>
+
+  <div class="step"><span class="n">14</span>
+    <h4>Check the gateway answers</h4>
+    <div class="os-panel windows"><p>Open this address in a web browser on the server PC:</p>
+    <div class="code"><pre>http://127.0.0.1:5000/api/ping</pre></div></div>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">curl</span> http://127.0.0.1:5000/api/ping</pre></div></div>
+    <p><b>You should see:</b> one line of text that contains <code class="inline">"status":"ok"</code> and <code class="inline">"gateway_version":"1.0.0"</code>.</p>
+    <p class="muted">If the page does not load: the gateway is not running. If it shows another version: the old files are still in the gateway folder. Go back to step 8.</p>
+    <p class="muted">From now on the gateway prints <code class="inline">READY - database is current (step 96).</code> on every start.</p>
+  </div>
+
+  <div class="step"><span class="n">15</span>
+    <h4>Join the server and look at your character</h4>
+    <p>Start the game, join your server and look at your money and your gear.</p>
+    <p><b>You should see:</b> the same money and gear as before the upgrade. The upgrade is done.</p>
+    <p class="muted">If you see <code class="inline">This server's database gateway must be upgraded to 1.0.0</code> instead: the game server is still talking to an old gateway. See <a href="#gateway-too-old"><b>Troubleshooting</b></a>.</p>
+  </div>
+
+  <details class="src"><summary>Going back to gateway 0.9.6</summary>
+    <p>Going back needs two things: the database as it was before the upgrade, and the 0.9.6 gateway files. Stop the game server and the gateway first.</p>
+    <p><b>1. Put the database back.</b> If the gateway saved its own copy, it is in the <code class="inline">backups</code> folder, with a <code class="inline">.RESTORE.txt</code> file beside it. From the gateway folder:</p>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> systemctl stop wz-server1 wz-gateway
+<span class="p">cd</span> /opt/wastelandz-gateway
+<span class="p">venv/bin/python</span> gateway.py --restore-backup "backups/<span class="p">FILE_NAME</span>.sql"</pre></div></div>
+    <div class="os-panel windows"><p>Close the windows, then:</p><div class="code"><pre><span class="p">cd</span> /d C:\wastelandz-gateway
+<span class="p">python</span> gateway.py --restore-backup "backups/<span class="p">FILE_NAME</span>.sql"</pre></div></div>
+    <p class="muted">It says it will remove <b>every table in the database</b> and waits for you to type <code class="inline">yes</code>. Anything else stops it and changes nothing. It prints <code class="inline">Done</code> or <code class="inline">FAILED</code> and stops. If the gateway saved no copy, restore your own backup from step 4 with the tool that made it.</p>
+    <p><b>2. Put the 0.9.6 files back.</b> Move the 1.0.0 folder aside and put the copy from step 2 in its place:</p>
+    <div class="os-panel linux"><div class="code"><pre><span class="p">sudo</span> mv /opt/wastelandz-gateway /opt/wastelandz-gateway-1.0.0
+<span class="p">sudo</span> cp -a /opt/wastelandz-gateway.bak /opt/wastelandz-gateway
+<span class="p">sudo</span> systemctl start wz-gateway</pre></div></div>
+    <div class="os-panel windows"><div class="code"><pre><span class="p">ren</span> C:\wastelandz-gateway wastelandz-gateway-1.0.0
+<span class="p">xcopy</span> /E /I /Y C:\wastelandz-gateway.bak C:\wastelandz-gateway</pre></div><p>Then double-click <code class="inline">start_gateway.bat</code> in <code class="inline">C:\wastelandz-gateway</code>.</p></div>
+    <p class="muted">Gateway 0.9.6 only works with a mod up to 1.0.21. With the newer mod it saves and loads nothing.</p>
+  </details>
+</div></section>
+
+<section><div class="wrap">
+  <span class="section-tag">Good to know</span>
+  <h2>More about this upgrade</h2>
+
+  <div class="note danger"><div class="h">The upgrade only goes one way</div>
+  <p>Gateway 1.0.0 upgrades the database on its first start and removes the columns and tables it replaced. After that, gateway 0.9.6 cannot use the database. The only way back is a backup taken <b>before</b> the first start of 1.0.0.</p>
+  <p>Step 4 takes the backup. Do not start gateway 1.0.0 until that step is done and step 5 has checked the backup file.</p></div>
+
+  <div class="note warn"><div class="h">Until the gateway is 1.0.0, nothing is saved</div>
+  <p>On a server that uses the gateway and the database, the new mod saves nothing and loads nothing while the gateway is older than 1.0.0. The server keeps running. Players see <code class="inline">This server's database gateway must be upgraded to 1.0.0. Progress is not saved until then.</code> Admins also see the steps, and F8 shows <code class="inline">upgrade to 1.0.0 required</code>.</p>
+  <p>Servers that save to local files (<code class="inline">STORAGE_MODE LOCAL</code>) have no gateway and are not affected. For them the upgrade is a restart.</p></div>
+
+  <div class="note"><div class="h">The gateway saves its own copy first, when there is room</div>
+  <p>Before it changes anything in step 12, the gateway saves its own copy of the database into a <code class="inline">backups</code> folder inside the gateway folder, when the drive has free space of at least three times the database&rsquo;s size plus 1 GB. With less space it prints a line that starts <code class="inline">No copy is saved first</code> and upgrades without a copy. Your backup from step 4 is then the only way back.</p></div>
+
+  <div class="note"><div class="h">After a NOT READY</div>
+  <p>The gateway stops and does not serve. It prints why and what to do. Fix the cause and start it again; finished steps are not run twice.</p></div>
 </div></section>
 
 
@@ -1836,39 +1985,34 @@ TO:    &lt;profile&gt;/hf_wastelandz/missions/rewards/</pre></div>
   <div class="tablewrap"><table class="rtab">
     <tr><th>File</th><th>What it is</th><th>What it can reach</th></tr>
     <tr>
-      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-0.9.6/gateway.py">gateway.py</a></td>
+      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-1.0.0/gateway.py">gateway.py</a></td>
       <td>The whole program. It answers the game server&rsquo;s requests about players, money, gear and bans.</td>
       <td>Your MySQL database, and the ports in your <code class="inline">config.py</code>. <b>It makes no outbound connections.</b></td>
     </tr>
     <tr>
-      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-0.9.6/migrate.py">migrate.py</a></td>
-      <td>Brings the database up to date on start. Applies <code class="inline">setup_database.sql</code>, then any pending data migration.</td>
-      <td>Your database, and <code class="inline">mysqldump</code> when it takes a backup. Refuses to remove anything unless you start it with <code class="inline">--allow-destructive</code>.</td>
+      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-1.0.0/migrate.py">migrate.py</a></td>
+      <td>Brings the database up to date on start. Applies <code class="inline">setup_database.sql</code>, then the numbered steps in <code class="inline">migrations/</code> that the database has not had. Prints <code class="inline">READY</code> or <code class="inline">NOT READY</code>.</td>
+      <td>Your database, and the <code class="inline">backups</code> folder inside the gateway folder, where it writes its own copy of the database before an upgrade. It runs no other program.</td>
     </tr>
     <tr>
-      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-0.9.6/setup_database.sql">setup_database.sql</a></td>
+      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-1.0.0/setup_database.sql">setup_database.sql</a></td>
       <td>Every table, defined once. Applied on every start.</td>
       <td>Your database only. It can <b>only add</b> &mdash; there is no <code class="inline">DROP</code> or <code class="inline">DELETE</code> in it.</td>
     </tr>
     <tr>
-      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-0.9.6/hf_crypto.py">hf_crypto.py</a></td>
+      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-1.0.0/hf_crypto.py">hf_crypto.py</a></td>
       <td>Verifies the signed tokens the game server sends.</td>
       <td>Nothing external.</td>
     </tr>
     <tr>
-      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-0.9.6/requirements.txt">requirements.txt</a></td>
+      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-1.0.0/requirements.txt">requirements.txt</a></td>
       <td>The Python packages. Four, all mainstream: Flask, the MySQL connector, psutil, waitress.</td>
       <td>PyPI, at install time only.</td>
     </tr>
     <tr>
-      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-0.9.6/config.example.py">config.example.py</a></td>
+      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/blob/main/gateway-1.0.0/config.example.py">config.example.py</a></td>
       <td>The template you copy to <code class="inline">config.py</code>. Every setting is commented.</td>
       <td>Nothing. It is a template and holds no real credentials.</td>
-    </tr>
-    <tr>
-      <td><a href="https://github.com/Motavar/HF_WastelandZ_SETUP/tree/main/gateway-0.9.6/tests">gateway-0.9.6/tests/</a></td>
-      <td>The tests we run against it, shipped so you can run them too.</td>
-      <td>A database you point them at. One of them <b>wipes</b> that database &mdash; read its README first.</td>
     </tr>
   </table></div>
 
@@ -1877,7 +2021,7 @@ TO:    &lt;profile&gt;/hf_wastelandz/missions/rewards/</pre></div>
   <div class="code"><pre>Review this file for anything malicious or risky before I run it
 on a server that holds a database password.
 
-https://raw.githubusercontent.com/Motavar/HF_WastelandZ_SETUP/main/gateway-0.9.6/gateway.py
+https://raw.githubusercontent.com/Motavar/HF_WastelandZ_SETUP/main/gateway-1.0.0/gateway.py
 
 Specifically tell me:
  - does it make any outbound network connections, and to where?
@@ -1905,7 +2049,7 @@ Specifically tell me:
 
   <div class="note tip"><div class="h">The database updates itself</div>
   <p>The gateway applies <code class="inline">setup_database.sql</code> on <b>every</b> start, and that file only ever <b>adds</b>. You never run SQL by hand.</p>
-  <p class="muted">Anything that <i>removes</i> something is never applied on its own &mdash; see <code class="inline">REFUSING TO START</code> in <b>Troubleshooting</b>.</p></div>
+  <p class="muted">A numbered step in <code class="inline">migrations/</code> that <i>removes</i> something runs last, and only after the gateway&rsquo;s checks pass &mdash; see <code class="inline">NOT READY</code> in <b>Troubleshooting</b>.</p></div>
 
   <h4>Player data</h4>
   <table class="t">
@@ -1914,7 +2058,7 @@ Specifically tell me:
     <tr><td><code class="inline">player_data</code></td><td>Gear, and any future player-owned system</td><td><b>Per gear group</b> &mdash; see &ldquo;How new features get stored&rdquo; below</td></tr>
     <tr><td><code class="inline">player_sessions</code></td><td>Position, stance, alive state, <code class="inline">/recover</code> token</td><td>Per server &mdash; where you logged off</td></tr>
     <tr><td><code class="inline">transactions</code></td><td>Every money movement, append-only</td><td>Audit trail</td></tr>
-    <tr><td><code class="inline">player_stats_daily</code></td><td>Kills, deaths, playtime</td><td>Per server, per day</td></tr>
+    <tr><td><code class="inline">ranked_values</code> / <code class="inline">ranked_last_batch</code></td><td>Leaderboard numbers: kills, deaths, play time and more</td><td>Per gear group, for the day, the month, the year and all time</td></tr>
     <tr><td><code class="inline">player_marker_prefs</code></td><td>Map / HUD marker choices</td><td>Hive-wide</td></tr>
   </table>
 
@@ -1924,7 +2068,6 @@ Specifically tell me:
     <tr><td><code class="inline">hive_servers</code></td><td>Each server&rsquo;s map, gear group, mod version and <b>full addon list</b></td></tr>
     <tr><td><code class="inline">hive_share_groups</code></td><td>Labels for the A&ndash;Z gear groups</td></tr>
     <tr><td><code class="inline">hf_placements</code></td><td>Player-placed objects and admin fixtures</td></tr>
-    <tr><td><code class="inline">hf_bases</code> / <code class="inline">hf_base_access</code></td><td>Base ownership and door access (schema only for now)</td></tr>
     <tr><td><code class="inline">money_drops</code></td><td>Dropped cash &mdash; session-only, wiped on boot</td></tr>
     <tr><td><code class="inline">blacklist</code> / <code class="inline">security_events</code></td><td>Bans and the audit log</td></tr>
     <tr><td><code class="inline">hive_data</code></td><td>Anything that belongs to the <b>hive</b> rather than a player</td></tr>
@@ -2014,12 +2157,12 @@ Specifically tell me:
 
   <div class="tablewrap"><table class="rtab">
     <tr><th>Your mod</th><th>Needs gateway</th><th>Folder in the kit</th></tr>
-    <tr><td><b>1.0.18 and newer</b></td><td><b>0.9.6</b></td><td><code class="inline">gateway-0.9.6/</code></td></tr>
+    <tr><td><b>1.0.22 and newer</b></td><td><b>1.0.0</b></td><td><code class="inline">gateway-1.0.0/</code></td></tr>
+    <tr><td>1.0.18 to 1.0.21</td><td>0.9.6</td><td><code class="inline">gateway-0.9.6/</code></td></tr>
   </table></div>
 
   <div class="note warn"><div class="h">They are not interchangeable</div>
-  <p>The mod checks the gateway version at startup. On a mismatch it prints
-  <code class="inline">GATEWAY VERSION MISMATCH</code> every 60 seconds <b>and keeps running</b> while saves fail. Update both in the same sitting.</p></div>
+  <p>The mod checks the gateway version. On a gateway older than the one it needs, the server <b>keeps running</b> and the mod saves and loads nothing. Players and admins see a message that the gateway must be upgraded. Servers on <code class="inline">STORAGE_MODE LOCAL</code> have no gateway and are not affected.</p></div>
 
   <div class="note"><div class="h">Also required</div>
   <p><b>Arma Reforger 1.9.0.42 or newer.</b> On an older game build the server does not start.</p></div>
@@ -2047,24 +2190,33 @@ Specifically tell me:
   <p><b>Cause:</b> the game server is older than the mod requires. The current mod is built for <b>Arma Reforger 1.9.0.42</b>.</p>
   <p><b>Fix:</b> restart the server so it updates the game &mdash; see the <b>Upgrade the Game (Steam)</b> tab.</p></div>
 
-  <div class="note"><div class="h">Symptom: <code class="inline">GATEWAY VERSION MISMATCH</code> banner in the server console</div>
-  <p><b>Cause:</b> the gateway is not the version the mod expects.</p>
-  <p><b>Fix:</b> update the gateway &mdash; see the <b>Upgrade the Mod + Gateway</b> tab. The game keeps running in the meantime, but on an older gateway <b>gear does not save</b>. Money and bank do, and nothing already saved is lost.</p></div>
+  <div class="note" id="gateway-too-old"><div class="h">Symptom: players see <code class="inline">This server's database gateway must be upgraded to 1.0.0</code></div>
+  <p><b>Cause:</b> the gateway is older than the one the mod needs. The server log has a line that starts <code class="inline">Gateway</code> and contains <code class="inline">NOTHING IS SAVED OR LOADED</code>.</p>
+  <p><b>Fix:</b> back up the database, then upgrade the gateway &mdash; see the <b>Upgrade the Mod + Gateway</b> tab. The game keeps running in the meantime, and nothing is saved or loaded until the gateway is 1.0.0. What is already in the database is not changed.</p></div>
 
   <div class="note"><div class="h">What a healthy gateway start looks like</div>
-  <div class="code"><pre>[SCHEMA] setup_database.sql applied (idempotent; no-op when current).
-[MIGRATE] Schema up to date (version 90).</pre></div>
-  <p class="muted">The first start after a gateway update shows a migration running once instead. You never run SQL by hand.</p></div>
+  <div class="code"><pre>[GATEWAY] Database connection: OK
+[UPGRADE] READY - database is current (step 96).</pre></div>
+  <p class="muted">The first start of a new server prints <code class="inline">READY - new database created.</code> The first start after the upgrade from 0.9.6 prints <code class="inline">READY - the database is upgraded and checked.</code> You never run SQL by hand.</p></div>
 
-  <div class="note warn"><div class="h">Symptom: <code class="inline">REFUSING TO START</code> &mdash; schema is INCOMPLETE</div>
-  <p><b>Cause:</b> a database change that <b>removes</b> something is waiting, and the gateway never applies those on its own.</p>
-  <p><b>Fix:</b> the message names the command:</p>
-  <div class="code"><pre>python gateway.py --allow-destructive</pre></div>
-  <p>The gateway takes a backup first. <b>Back up yourself anyway.</b> Normal upgrades never hit this &mdash; if no release note told you to expect it, ask before running it.</p></div>
+  <div class="note warn" id="not-ready"><div class="h">Symptom: <code class="inline">NOT READY - the gateway will not serve.</code></div>
+  <p><b>Cause:</b> the gateway could not bring the database to its version. It opens no port and stops. The line that starts <code class="inline">Why:</code> names the cause.</p>
+  <ul class="clean">
+    <li><b><code class="inline">check(s) failed before step</code></b> &mdash; a check failed before the step that removes data. Nothing was removed. The lines above it that start <code class="inline">check failed:</code> name each one.</li>
+    <li><b><code class="inline">last used with a gateway older than 0.9.6</code></b> &mdash; nothing was changed. On a server with player data: install gateway 0.9.6, start it once, then install 1.0.0. On a <b>brand-new server</b> this means the tables were loaded by hand from <code class="inline">setup_database.sql</code>; see the next box.</li>
+    <li><b><code class="inline">The gateway files are older than the database</code></b> &mdash; install the newer gateway, or restore the database backup that matches these files.</li>
+    <li><b><code class="inline">the migrations folder is incomplete</code></b> or <b><code class="inline">setup_database.sql is missing</code></b> &mdash; nothing was changed. Copy the whole <code class="inline">gateway-1.0.0</code> folder again.</li>
+    <li><b><code class="inline">It looks like a restore that did not finish</code></b> &mdash; nothing was changed. Restore the backup again.</li>
+    <li><b><code class="inline">the gateway's copy could not be written</code></b> &mdash; nothing was changed. The line above it that starts <code class="inline">The gateway's copy could not be written:</code> gives the error.</li>
+  </ul>
+  <p><b>Fix:</b> fix the cause and start the gateway again. Every finished step is skipped on the next start. To go back instead, see <b>Going back to gateway 0.9.6</b> on the <b>Upgrade the Mod + Gateway</b> tab.</p></div>
 
-  <div class="note warn"><div class="h">Symptom: <code class="inline">REFUSING TO START</code> &mdash; the gateway is older than the database</div>
-  <p><b>Cause:</b> the gateway is older than the database.</p>
-  <p><b>Fix:</b> put the newer gateway back, or restore the database backup that matches the older one. Do not force past it.</p></div>
+  <div class="note warn"><div class="h">Symptom: <code class="inline">NOT READY</code> on a brand-new server</div>
+  <p><b>Cause:</b> <code class="inline">setup_database.sql</code> was loaded by hand before the first start. Gateway 1.0.0 wants an empty database and creates the tables itself.</p>
+  <p><b>Fix, only on a new server with no player data:</b> remove the database and make it again, empty. This deletes everything in it. Open MySQL as admin (the same way as in the <i>Create the database</i> step) and paste:</p>
+  <div class="code"><pre>DROP DATABASE wastelandz;
+CREATE DATABASE wastelandz;</pre></div>
+  <p class="muted">The <code class="inline">wastelandz</code> user and its password stay. Then start the gateway again.</p></div>
 </div></section>
 
 <section><div class="wrap">
@@ -2077,7 +2229,7 @@ Specifically tell me:
 
   <div class="note warn"><div class="h">Symptom: HTTP 503 <code class="inline">database unavailable</code> under load</div>
   <p><b>Cause:</b> the connection pool is exhausted. The gateway lends one database connection per in-flight request.</p>
-  <p><b>Fix:</b> keep <code class="inline">HTTP_THREADS &times; number_of_servers &le; DB_POOL_SIZE</code>. With the maximum <code class="inline">DB_POOL_SIZE</code> of 32: 2 servers &rarr; 16 threads, 6 servers &rarr; 5, 10 servers &rarr; 3, 16+ &rarr; 2. The gateway warns at startup when these do not line up.</p></div>
+  <p><b>Fix:</b> keep <code class="inline">HTTP_THREADS &times; number_of_servers &le; DB_POOL_SIZE_v2</code>. With the maximum <code class="inline">DB_POOL_SIZE_v2</code> of 32: 2 servers &rarr; 16 threads, 6 servers &rarr; 5, 10 servers &rarr; 3, 16+ &rarr; 2. The gateway warns at startup when these do not line up.</p></div>
 
   <div class="note"><div class="h">Symptom: the gateway cannot connect to MySQL at all once you run several</div>
   <p><b>Cause:</b> MySQL&rsquo;s default <code class="inline">max_connections</code> is 151, which allows roughly four gateway processes at a pool size of 32.</p>
@@ -2735,7 +2887,8 @@ python3 wz_watchdog.py /opt/reforger/profiles/server1/profile/hf_wastelandz/conf
   // ---- Collapsible headings -------------------------------------------
   // Every Part heading and every h2 becomes a header that opens and closes
   // the content under it, up to the next heading. The first heading of each
-  // tab starts open, the rest start closed. Built here so the HTML stays as
+  // tab starts open, and so does a heading marked data-open; the rest start
+  // closed. Built here so the HTML stays as
   // it is: with no script, everything shows open and there is no tree.
   function isHead(n){
     return n.nodeType===1 && (n.classList.contains('part-head') || (n.tagName==='H2' && !n.closest('.part-head')));
@@ -2782,7 +2935,7 @@ python3 wz_watchdog.py /opt/reforger/profiles/server1/profile/hf_wastelandz/conf
     }
   });
   document.querySelectorAll('main.view').forEach(function(view){
-    view.querySelectorAll('.sec-head').forEach(function(h, k){ setOpen(h, k===0); });
+    view.querySelectorAll('.sec-head').forEach(function(h, k){ setOpen(h, k===0 || h.hasAttribute('data-open')); });
   });
   // A link to the hash already in the address bar fires no hashchange, so
   // open it here too.

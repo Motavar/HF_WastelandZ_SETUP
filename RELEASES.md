@@ -13,15 +13,17 @@ behind. That is what this file is for.
 
 | | Version | Where |
 |---|---|---|
-| **Mod** | **1.0.18 or newer** | Workshop — automatic, nothing to do |
-| **Gateway** | **0.9.6** | `gateway-0.9.6/` in this repo |
+| **Mod** | **1.0.22 or newer** | Workshop — automatic, nothing to do |
+| **Gateway** | **1.0.0** | `gateway-1.0.0/` in this repo |
 | **Game server** | **Arma Reforger 1.9.0.42** or newer | SteamCMD |
 
-Check your gateway by looking at the first line it prints on start:
+Check your gateway by looking at the version line at the top of what it prints on start:
 
 ```
-  WastelandZ Gateway v0.9.6
+  WastelandZ Gateway v1.0.0
 ```
+
+Servers on `STORAGE_MODE LOCAL` save to local files and run no gateway.
 
 ## Version history
 
@@ -29,10 +31,56 @@ Newest first. "Gateway" is the minimum that release needs.
 
 | Date | Mod | Gateway | What it needed from you |
 |---|---|---|---|
+| 2026-11-28 | **1.0.22** | **1.0.0** | **Database upgrade. BACK UP YOUR DATABASE FIRST.** Upgrade the gateway to 1.0.0; it upgrades the database itself on its first start. You run no SQL. See below. |
 | 2026-11-05 | **1.0.21** | 0.9.6 | **Arma Reforger 1.9.** Update the mod. Same gateway, same database. See below. |
 | 2026-10-20 | **1.0.20** | 0.9.6 | **Nothing — update the mod.** Same gateway, same database. Adds `STORAGE_MODE LOCAL` (run without the gateway, optional); see below. |
 | 2026-09-20 | **1.0.19** | 0.9.6 | **Nothing — update the mod.** Same gateway, same database. Fixes base building for normal players; see below. |
 | 2026-09-20 | **1.0.18** | **0.9.6** | **Database upgrade.** Back up first. The gateway migrates itself; you run no SQL. |
+
+---
+
+## 2026-11-28 — Mod 1.0.22, with gateway 1.0.0
+
+**BACK UP YOUR DATABASE FIRST.** Gateway 1.0.0 changes the database on its first
+start. After that, gateway 0.9.6 cannot use the database unless a backup from
+before the upgrade is restored.
+
+**What you do:** follow the steps on the setup site, in order:
+**[Upgrade the gateway to 1.0.0, step by step](https://motavar.github.io/HF_WastelandZ_SETUP/#upgrade-steps)**.
+They are on the **Upgrade the Mod + Gateway** tab, for Windows and Linux, and
+that page is the only place the steps are written. They start with the backup
+and include the download link for the gateway 1.0.0 kit.
+
+On its first start gateway 1.0.0 asks nothing. It upgrades the database, checks
+the result and prints `READY` or `NOT READY`. On `NOT READY` it does not serve
+and prints why and what to do.
+
+What to know:
+
+- **Until the gateway is 1.0.0, nothing is saved.** On a server that uses the
+  gateway, the new mod saves nothing and loads nothing on an older gateway. The
+  server keeps running. Players see a message that the gateway must be upgraded,
+  and admins also see what to do.
+- **Servers on `STORAGE_MODE LOCAL` are not affected.** They have no gateway. For
+  them this release is a restart.
+- **Gateway 1.0.0 upgrades a database that gateway 0.9.6 has used.** On an older
+  database it changes nothing and tells you to install 0.9.6 first.
+- **The gateway saves its own copy of the database first**, into a `backups`
+  folder inside the gateway folder, when the drive has free space of at least
+  three times the database's size plus 1 GB. With less space it says so and
+  upgrades without a copy. Your own backup is then the only way back.
+- **What the upgrade does to the database:** every gateway table gets the same
+  text setting (`utf8mb4_unicode_ci`); two new tables, `ranked_values` and
+  `ranked_last_batch`, hold the leaderboards; the old stats are added up into
+  them (all time, each year, each month; single days are not carried over); gear
+  that was only in the old `players.inventory` column is copied to `player_data`.
+  Only when every check passes, the replaced columns and tables are removed:
+  `players.weapon`, `players.inventory`, `player_stats_daily`, and `hf_bases` and
+  `hf_base_access` if they are empty.
+- **New server?** Do not load `setup_database.sql` yourself. Leave the database
+  empty; the gateway creates the tables on its first start.
+- The start option `--allow-destructive` is gone. The gateway no longer uses the
+  `mysqldump` program for its own copy.
 
 ---
 
@@ -105,34 +153,18 @@ and the Workshop gives you 1.0.19.
 
 ## How to upgrade the gateway
 
-One procedure, every release, whether it changed one file or twenty. It is on the
-setup site under **Update Gateway**, and it is the same five steps every time:
+The steps are in one place: the setup site's **Upgrade the Mod + Gateway** tab,
+**[Upgrade the gateway, step by step](https://motavar.github.io/HF_WastelandZ_SETUP/#upgrade-steps)**. Pick Windows
+or Linux there and do the steps in order.
 
-**1. Stop the gateway and back up the whole folder**
+What stays true for every gateway release:
 
-The whole folder, not just `gateway.py` — any file in the kit can change. Put the
-extra `config.py` copy **outside** the folder you are about to overwrite.
-
-**2. Update the reference kit**
-
-`git pull` in your clone, or download the ZIP and unpack it over the same folder.
-
-**3. Copy the gateway files across**
-
-`sudo cp -r /opt/wastelandz_setup/gateway-0.9.6/. /opt/wastelandz-gateway/` on Linux,
-`xcopy /E /Y C:\wastelandz_setup\gateway-0.9.6 C:\wastelandz-gateway\` on Windows.
-
-There is no `config.py` in the repo, so nothing can overwrite yours.
-
-**4. Install requirements**
-
-`pip install -r requirements.txt`. Every time, no exceptions — it does nothing when
-nothing is new, and skipping it is how an upgrade half-lands.
-
-**5. Restart and check**
-
-You want `status: ok` from `/api/ping` and the version banner naming the version you
-just installed.
+- Copy the whole gateway folder, not just `gateway.py`. Any file in the kit can
+  change.
+- There is no `config.py` in the kit, so nothing can overwrite yours.
+- Back up the database before the first start of a new gateway.
+- When it worked, the gateway prints its version, a line that starts
+  `[UPGRADE] READY`, and `/api/ping` answers with `"status":"ok"`.
 
 ---
 

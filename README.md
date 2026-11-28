@@ -18,22 +18,28 @@ starts. **The gateway is the part you host**, and it has to match the mod.
 
 | Your mod | Needs gateway | Folder in this repo | |
 |---|---|---|---|
-| **1.0.18 and newer** | **0.9.6** | [`gateway-0.9.6/`](gateway-0.9.6) | **Current** |
+| **1.0.22 and newer** | **1.0.0** | [`gateway-1.0.0/`](gateway-1.0.0) | **Current** |
+| 1.0.18 to 1.0.21 | 0.9.6 | [`gateway-0.9.6/`](gateway-0.9.6) | Previous |
 
-**Every mod from 1.0.18 on runs gateway 0.9.6.**
+**Mod 1.0.22 and newer needs gateway 1.0.0.**
 
 Not sure which you have? Your server console prints it on start as
 `[HF] WastelandZ <version>`.
 
-> **On 1.0.18 or newer? Do nothing.** The Workshop updates the mod for you. Same
-> gateway, same database, no backup needed. What changed in each release:
-> [`RELEASES.md`](RELEASES.md).
+> ⚠ **BACK UP YOUR DATABASE FIRST.** Gateway 1.0.0 upgrades the database on its
+> first start. After that, gateway 0.9.6 cannot use the database unless a backup
+> from before the upgrade is restored.
+>
+> ### ⬆ [Upgrade the gateway to 1.0.0, step by step](https://motavar.github.io/HF_WastelandZ_SETUP/#upgrade-steps)
+> The steps are in one place: the guide's **Upgrade the Mod + Gateway** tab. They
+> start with the backup and include the download link for the gateway 1.0.0 kit.
+> What changed in each release: [`RELEASES.md`](RELEASES.md).
 
-> ⚠ **The two halves are not interchangeable.** The mod checks the gateway
-> version at startup. On a mismatch it prints `GATEWAY VERSION MISMATCH` every
-> 60 seconds **and keeps running anyway**, while saves fail. It is a warning,
-> not a stop — so the console is the only place it shows. Update both in the
-> same sitting.
+> ⚠ **The two halves are not interchangeable.** On a server that uses the
+> gateway, the new mod saves nothing and loads nothing while the gateway is older
+> than 1.0.0. The server keeps running, and players and admins see a message that
+> the gateway must be upgraded. Servers on `STORAGE_MODE LOCAL` (local files, no
+> gateway) are not affected.
 
 See [`RELEASES.md`](RELEASES.md) for the version history.
 
@@ -97,8 +103,9 @@ no ZIP needed.)
 
 - **New — Server Setup:** SteamCMD, the Reforger dedicated server, MySQL,
   Python, the gateway, and the ready-made `server1.json`.
-- **Upgrade the Mod + Gateway:** the two halves that move together, with the
-  backup step, the migration, and how to check it worked.
+- **[Upgrade the Mod + Gateway](https://motavar.github.io/HF_WastelandZ_SETUP/#upgrade-steps):** the gateway upgrade, one
+  step at a time: the backup, the download, the version check, the copy, and
+  what you should see after each step.
 - **Upgrade the Game (Steam):** updating Arma Reforger itself.
 - **Server Administration, Hives & Gear, Mission Setup, Troubleshooting.**
 
@@ -107,12 +114,12 @@ no ZIP needed.)
 | Folder / file | What it is |
 |---|---|
 | `index.html` | The step-by-step setup guide (open it in a browser). |
-| `gateway-0.9.6/` | Gateway **0.9.6** — for mod 1.0.18 and newer. Includes `migrate.py`, the pending migrations and the test suite. |
+| `gateway-1.0.0/` | Gateway **1.0.0**, the current one. Includes `migrate.py` and the upgrade steps in `migrations/`. |
+| `gateway-0.9.6/` | Gateway **0.9.6**, the previous one, for mod 1.0.18 to 1.0.21. |
 | `archive/` | Older releases: the earlier gateway, its guide and the release history before mod 1.0.18. Not maintained. |
 | `RELEASES.md` | Version history and which gateway each mod needs. |
-| `gateway-0.9.6/setup_database.sql` | Every database table, defined in one file. **The gateway applies it on every start**, so you never run SQL by hand. It only ever adds — running it again changes nothing. |
-| `gateway-0.9.6/migrate.py` | Applies the schema on start, then any pending data change. Records what it applied so nothing runs twice, and refuses to remove anything unless you deliberately pass `--allow-destructive`. |
-| `gateway-0.9.6/tests/` | The tests we run against the gateway, shipped so you can run them yourself. ⚠ One of them **wipes** the database it is pointed at — read [`gateway-0.9.6/tests/README.md`](gateway-0.9.6/tests/README.md) first. |
+| `gateway-1.0.0/setup_database.sql` | Every database table, defined in one file. **The gateway applies it on every start**, so you never run SQL by hand. Do not load it yourself. It only ever adds — running it again changes nothing. |
+| `gateway-1.0.0/migrate.py` | Applies the schema on start, then the numbered steps in `migrations/` the database has not had. Records what it applied so nothing runs twice. The step that removes data runs last, and only after its checks pass. It prints `READY` or `NOT READY`. |
 | `*/config.example.py` | Settings template — copy to `config.py` and fill in. Your `config.py` is never in this repo, so an update cannot overwrite it. |
 | `*/start_gateway.bat` | Windows one-click start. |
 | `configs/` | Example server settings (loot, vehicles, towns, admins, loadouts…). [`configs/README.md`](configs/README.md) lists each file; every setting is documented inside its file. |
