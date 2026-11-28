@@ -1151,7 +1151,10 @@ def ping():
                 # how the mod decides the gateway is reachable at all.
                 print(f"[GATEWAY] hive heartbeat skipped: {err}")
     except Exception as e:
-        db_status = f"error: {e}"
+        # The detail goes to the log only. /api/ping answers without a key, so
+        # the raw exception text must not be in the reply.
+        print(f"[GATEWAY] {request.path} DB status check failed: {e}")
+        db_status = "error"
     finally:
         _close(conn)
 
@@ -1202,7 +1205,10 @@ def admin_health():
     try:
         db_status = "connected" if (conn and conn.is_connected()) else "disconnected"
     except Exception as e:
-        db_status = f"error: {e}"
+        # The detail goes to the log only. /api/ping answers without a key, so
+        # the raw exception text must not be in the reply.
+        print(f"[GATEWAY] {request.path} DB status check failed: {e}")
+        db_status = "error"
     finally:
         _close(conn)
 
