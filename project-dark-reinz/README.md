@@ -110,31 +110,96 @@ any, sets the map's time and weather lines without touching its other settings,
 and saves every file it replaces in hf_wastelandz/_dark_reinz_backup_<date>/.
 ```
 
-## Linux dedicated server: getting the pack onto the server
+## Linux dedicated server: the commands
 
-These commands were run on an Ubuntu dedicated server on 2026-12-26. Replace
+These commands installed the pack on an Ubuntu dedicated server on 2026-12-26. Replace
 `<your service>` with the name of your server's service.
 
-Stop the server:
+**1. Stop the server**
 
 ```bash
 sudo systemctl stop <your service>
 ```
 
-Download the pack into its own folder:
+**2. Download the pack into its own folder**
 
 ```bash
 mkdir -p ~/po_pack && cd ~/po_pack
 wget https://github.com/Motavar/HF_WastelandZ_SETUP/raw/main/project-dark-reinz/PO_DarkReinz_pack_2026-12-26.zip
 ```
 
-Unzip it. A fresh Ubuntu server has no `unzip`, so install it first:
+**3. Unzip it.** A fresh Ubuntu server has no `unzip`, so install it first.
 
 ```bash
 sudo apt install unzip
 unzip PO_DarkReinz_pack_2026-12-26.zip
 ```
 
-`~/po_pack` now holds `INSTALL.txt`, `SETTINGS.txt`, `install_dark_reinz.py` and the
-`hf_wastelandz` folder. Continue with step 3 of `INSTALL.txt` above. The profile folder
-the install tool asks for is the one that contains `hf_wastelandz`.
+**4. Find your profile folder and your server config**
+
+```bash
+systemctl cat <your service> | grep -i -E "profile|ExecStart|config"
+find / -type d -name hf_wastelandz 2>/dev/null
+```
+
+The first shows the `-config` file and the `-profile` folder the server starts with. The
+second shows where the Wasteland-Z folder really is; it can be one level deeper than the
+`-profile` folder (for example `<-profile folder>/profile/hf_wastelandz`). The folder the
+install tool needs is the one that **contains** `hf_wastelandz`. Ignore the result inside
+`~/po_pack`; that is the pack itself.
+
+**5. Try the install without changing anything**
+
+```bash
+python3 install_dark_reinz.py --profile <folder that contains hf_wastelandz> --dry-run
+```
+
+It lists every file as `new`, `replaced` or `merged`. On a server that never ran this map
+the last line reads `207 new, 0 replaced, 2 merged`.
+
+**6. Install**
+
+```bash
+python3 install_dark_reinz.py --profile <folder that contains hf_wastelandz>
+```
+
+Put `sudo` in front if it says permission denied.
+
+**7. If you used `sudo`, give the new files back to the server's user.** Otherwise they
+belong to `root` and the server cannot write to them.
+
+```bash
+sudo chown -R --reference=<folder that contains hf_wastelandz> <folder that contains hf_wastelandz>/hf_wastelandz
+```
+
+**8. Add the mods and set the scenario** in your server config (keep a copy first):
+
+```bash
+cp <your server config>.json ~/server_config.before_dark_reinz.json
+nano <your server config>.json
+```
+
+Add the mods from step 1 of `INSTALL.txt` to the `mods` list and set `scenarioId` to
+`{C0118362C0305E40}Missions/structuretest33.conf`. Then check both:
+
+```bash
+grep -n "scenarioId" <your server config>.json
+python3 -m json.tool <your server config>.json > /dev/null && echo "config OK"
+```
+
+The second command prints `config OK`, or the line of a typing mistake such as a missing comma.
+
+**9. Start the server and watch it**
+
+```bash
+sudo systemctl start <your service>
+sudo journalctl -u <your service> -f
+```
+
+The first start downloads the map and the other mods, so it takes longer than usual.
+Ctrl+C stops the watching, not the server. A line that says
+`dependency ... can't be added` names a mod that is missing from your `mods` list.
+
+**Going back:** stop the server, copy the files in
+`hf_wastelandz/_dark_reinz_backup_<date>/` back over their originals, put your saved
+server config back, start the server.
