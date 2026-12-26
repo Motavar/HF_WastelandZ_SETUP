@@ -67,6 +67,11 @@ What to know:
 - **Town owners are saved for each map,** in that map's config folder.
 - **Rounds:** F8 > MISSIONS > Director sets how many Occupiers a round has, the minutes of
   the final mission and the win pay. Lower them for a small server.
+- **A new server starts in the WASTELAND-Z game mode,** which is the Occupation with food and
+  water on. F8 > SERVER > Game mode shows the running mode and switches modes.
+- **Starting values for new servers changed.** Examples: a helicopter costs $5,000, the
+  garage is free, a random spawn drops by parachute, stamina is on, a game day lasts two
+  hours. A server that already has its settings file keeps every value it has.
 
 Known issues: enemy helicopters fly low and some still crash; the final mission is hard
 for one or two players; on a controller a player cannot yet grab or let go of the
