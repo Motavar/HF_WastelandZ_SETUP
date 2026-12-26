@@ -1,26 +1,30 @@
 # Wasteland-Z — Server Setup
 
-> ## 🟧 CURRENT RELEASE · 2026-11-28
-> # Wasteland-Z 1.0.22
-> **Hold what's yours.**
+> ## 🟧 CURRENT RELEASE · 2026-12-26
+> # Wasteland-Z 1.0.23
+> **Occupation. Take the island back.**
 >
-> - **Bases:** carry a base console, set it down and deploy it.
-> - **Bases on wheels:** deploy a construction truck as a base, pack it up and drive on.
-> - **Base storage:** your own storage at any base you can use, plus a shared one per base.
-> - **Garages:** store any vehicle at a vehicle store with everything in it.
-> - **Airdrops:** a sealed container drops under red smoke. Break the lock, or tow it away.
-> - **Town capture:** hold a town and its store opens for your side.
-> - **House search:** search furniture in houses for loot.
-> - **Missions:** missions can change weather and time of day.
-> - **New HUD:** minimap, compass, load meter and alert themes.
-> - **Spawning:** spawn in a town where your squad is. A warning when a stranger enters your town.
-> - **Stats:** kills, deaths, money and missions counted, with Top 10 leaderboards.
-> - **Server owners:** a new in-game menu, custom gun stores, item tiers and a mission editor.
+> - **The Occupation:** an army holds every town. A round starts with 1,000 Occupiers and every kill counts.
+> - **Take a town:** clear it wave by wave, then hold the circle. The bar shows the phase and who is in your way.
+> - **They come back:** capture a town and the Occupiers send a force to retake it.
+> - **Final mission:** at zero, every side storms their base together. Win it and everyone gets $50,000.
+> - **Enemy helicopters:** patrols hunt from the air, bring in troops by rope and can be shot down.
+> - **Lie down to hide:** helicopters and distant soldiers lose you until you fire.
+> - **Your own helicopter:** click the map for a pickup or an extraction by rope, with two escorts.
+> - **Parachute in:** drop into a town by parachute, with a smoother flight.
+> - **Money:** missions pay everyone there, a bonus town pays for kills, and dying costs more.
+> - **Stats:** a full page for this round, today, this month, this year or all time.
+> - **On screen:** time alive on the top bar, a new scoreboard, and /map when you lose your map.
+> - **Server owners:** a Mission Director page, time and weather, and settings that can differ on each map.
 >
 > **[Get it on the Workshop](https://reforger.armaplatform.com/workshop/68A616565DECAB19-Wasteland-Z)** · **[Join our Discord](https://discord.gg/QKV8hEGBfc)**
 >
-> **Before you update:** database servers need gateway 1.0.0. Back up the database first, then follow
-> **[the upgrade steps](https://motavar.github.io/HF_WastelandZ_SETUP/#upgrade-steps)**. Servers on local files only need a restart.
+> **Before you update:** nothing to install. The gateway stays at 1.0.0 and the database is not changed.
+> Back up your `hf_wastelandz` profile folder first. The Occupation switches on by itself after the update;
+> [`RELEASES.md`](RELEASES.md) says how to keep it off.
+>
+> **Optional extra:** creature missions for the New York New York map, for servers that run it with the
+> Project Outbreak creature mods. Not part of the mod: [`project-dark-reinz/`](project-dark-reinz).
 
 > ### 📖 [Read the setup guide](https://motavar.github.io/HF_WastelandZ_SETUP/)
 > The full step-by-step as a web page — pick Windows or
@@ -140,6 +144,7 @@ no ZIP needed.)
 | `gateway-0.9.6/` | Gateway **0.9.6**, the previous one, for mod 1.0.18 to 1.0.21. |
 | `archive/` | Older releases: the earlier gateway, its guide and the release history before mod 1.0.18. Not maintained. |
 | `RELEASES.md` | Version history and which gateway each mod needs. |
+| `project-dark-reinz/` | Optional: creature missions for the New York New York map. Not part of the mod. |
 | `gateway-1.0.0/setup_database.sql` | Every database table, defined in one file. **The gateway applies it on every start**, so you never run SQL by hand. Do not load it yourself. It only ever adds — running it again changes nothing. |
 | `gateway-1.0.0/migrate.py` | Applies the schema on start, then the numbered steps in `migrations/` the database has not had. Records what it applied so nothing runs twice. The step that removes data runs last, and only after its checks pass. It prints `READY` or `NOT READY`. |
 | `*/config.example.py` | Settings template — copy to `config.py` and fill in. Your `config.py` is never in this repo, so an update cannot overwrite it. |

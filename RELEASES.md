@@ -13,7 +13,7 @@ behind. That is what this file is for.
 
 | | Version | Where |
 |---|---|---|
-| **Mod** | **1.0.22 or newer** | Workshop — automatic, nothing to do |
+| **Mod** | **1.0.23 or newer** | Workshop — automatic, nothing to do |
 | **Gateway** | **1.0.0** | `gateway-1.0.0/` in this repo |
 | **Game server** | **Arma Reforger 1.9.0.42** or newer | SteamCMD |
 
@@ -31,11 +31,49 @@ Newest first. "Gateway" is the minimum that release needs.
 
 | Date | Mod | Gateway | What it needed from you |
 |---|---|---|---|
+| 2026-12-26 | **1.0.23** | 1.0.0 | **Nothing to install: update the mod.** Same gateway, same database. Back up your `hf_wastelandz` profile folder first. The Occupation switches on by itself; see below. |
 | 2026-11-28 | **1.0.22** | **1.0.0** | **Database upgrade. BACK UP YOUR DATABASE FIRST.** Upgrade the gateway to 1.0.0; it upgrades the database itself on its first start. You run no SQL. See below. |
 | 2026-11-05 | **1.0.21** | 0.9.6 | **Arma Reforger 1.9.** Update the mod. Same gateway, same database. See below. |
 | 2026-10-20 | **1.0.20** | 0.9.6 | **Nothing — update the mod.** Same gateway, same database. Adds `STORAGE_MODE LOCAL` (run without the gateway, optional); see below. |
 | 2026-09-20 | **1.0.19** | 0.9.6 | **Nothing — update the mod.** Same gateway, same database. Fixes base building for normal players; see below. |
 | 2026-09-20 | **1.0.18** | **0.9.6** | **Database upgrade.** Back up first. The gateway migrates itself; you run no SQL. |
+
+---
+
+## 2026-12-26 — Mod 1.0.23: Occupation
+
+**Mod only.** The gateway stays at 1.0.0 and the database is not changed. Servers on
+local files (`STORAGE_MODE LOCAL`) only need a restart too.
+
+**What you do:** back up your `hf_wastelandz` profile folder, then restart the server.
+The new mod writes new files into that folder on its first start.
+
+What to know:
+
+- **The Occupation switches on unless you switch it off.** An AI army, the Occupiers,
+  holds the towns and fights back in waves. To keep it off, put `ESCALATION_ENABLED 0`
+  in `HFWastelandZ_server.conf` before the start, or switch it off in F8.
+- **A map with no `team_bases.txt` starts the war by itself.** The Blue, Red and Occupiers
+  bases go on automatic spots. Move them later in F8 > BASES.
+- **Dying costs more.** A player drops all the money they carry plus 10% of their bank.
+  To leave the bank alone, put `DEATH_BANK_DROP_PERCENT 0` in `HFWastelandZ_server.conf`.
+- **The server starts at 08:00 in clear weather.** To keep your scenario's time and
+  weather, put `TIME_WEATHER_START SCENARIO` in `HFWastelandZ_server.conf`.
+- **New missions and events are added, yours are kept.** A file you already have is never
+  overwritten. Your random mission pool (`missions/active_pool.json`) is not changed.
+- **The town tiers file is upgraded.** The old one is kept beside it as `.v1_backup`.
+- **Held towns can be lost.** Another side can take a town, and the Occupiers send a force
+  to retake a town as soon as it is captured. F8 > MISSIONS has the switches.
+- **Town owners are saved for each map,** in that map's config folder.
+- **Rounds:** F8 > MISSIONS > Director sets how many Occupiers a round has, the minutes of
+  the final mission and the win pay. Lower them for a small server.
+
+Known issues: enemy helicopters fly low and some still crash; the final mission is hard
+for one or two players; on a controller a player cannot yet grab or let go of the
+extraction rope; the new screens have had little testing with a controller.
+
+**Optional extra:** [`project-dark-reinz/`](project-dark-reinz) holds creature missions
+for the New York New York map. It is not part of the mod.
 
 ---
 
