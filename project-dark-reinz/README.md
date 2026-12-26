@@ -109,3 +109,32 @@ It copies the pack, adds the pack's names to your two list files without removin
 any, sets the map's time and weather lines without touching its other settings,
 and saves every file it replaces in hf_wastelandz/_dark_reinz_backup_<date>/.
 ```
+
+## Linux dedicated server: getting the pack onto the server
+
+These commands were run on an Ubuntu dedicated server on 2026-12-26. Replace
+`<your service>` with the name of your server's service.
+
+Stop the server:
+
+```bash
+sudo systemctl stop <your service>
+```
+
+Download the pack into its own folder:
+
+```bash
+mkdir -p ~/po_pack && cd ~/po_pack
+wget https://github.com/Motavar/HF_WastelandZ_SETUP/raw/main/project-dark-reinz/PO_DarkReinz_pack_2026-12-26.zip
+```
+
+Unzip it. A fresh Ubuntu server has no `unzip`, so install it first:
+
+```bash
+sudo apt install unzip
+unzip PO_DarkReinz_pack_2026-12-26.zip
+```
+
+`~/po_pack` now holds `INSTALL.txt`, `SETTINGS.txt`, `install_dark_reinz.py` and the
+`hf_wastelandz` folder. Continue with step 3 of `INSTALL.txt` above. The profile folder
+the install tool asks for is the one that contains `hf_wastelandz`.
